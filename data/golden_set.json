@@ -35,6 +35,67 @@
       "expected_result": "The latest execution status of the payment is returned",
       "priority": "medium",
       "basis": "seen"
+    },
+    {
+      "test_id": "GS-004",
+      "requirement_id": "REQ-002",
+      "title": "Verify description of the consent's initiation payload",
+      "type": "positive",
+      "preconditions": ["A consent resource is created and returned with a ConsentId and an initial status indicating it awaits authorisation"],
+      "steps": ["Check the description of the created consent resource"],
+      "expected_result": "The description indicates one domestic GBP payment from a sender account to a receiver account",
+      "priority": "medium",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-005",
+      "requirement_id": "REQ-007",
+      "title": "Submit payment after the consent is authorised",
+      "type": "positive",
+      "preconditions": ["A consent exists and the PSU has authorised it"],
+      "steps": ["Send POST /domestic-payments referencing the authorised consent"],
+      "expected_result": "The request is submitted successfully",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-006",
+      "requirement_id": "REQ-001",
+      "title": "Create domestic payment consent with an invalid initiation payload",
+      "type": "negative",
+      "preconditions": ["PISP holds a valid client credentials token with payments scope"],
+      "steps": [
+        "Send POST /domestic-payment-consents with an invalid single GBP domestic payment initiation"
+      ],
+      "expected_result": "A consent resource is not created",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-007",
+      "requirement_id": "REQ-004",
+      "title": "Retrieve a consent using valid existing {ConsentId}",
+      "type": "positive",
+      "preconditions": ["A consent exists with valid {ConsentId}"],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId} referencing the valid existing {ConsentId}"
+      ],
+      "expected_result": "Retrieval of the content is successful",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-008",
+      "requirement_id": "REQ-004",
+      "title": "Retrieve a consent using invalid {ConsentId}",
+      "type": "negative",
+      "preconditions": ["A {ConsentId} for a non-existent consent"],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId} referencing the invalid {ConsentId}"
+      ],
+      "expected_result": "Retrieval of the content is successful",
+      "priority": "high",
+      "basis": "seen"
     }
   ],
   "ambiguity_expectations": [
