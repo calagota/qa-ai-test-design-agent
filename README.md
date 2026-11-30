@@ -38,8 +38,8 @@ eval/    Evaluation harness and results
 
 ## Roadmap
 
-- [ ] v0.1 Repo setup and project spec
-- [ ] v0.2 Choose public spec and build golden set
+- [x] v0.1 Repo setup and project spec
+- [x] v0.2 Choose public spec and build golden set
 - [ ] v0.3 First working test-case generator
 - [ ] v0.4 Evaluation harness and baseline results
 - [ ] v0.5 Prompt/model comparison (A/B)
