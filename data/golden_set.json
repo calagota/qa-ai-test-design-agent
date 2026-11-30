@@ -1,0 +1,57 @@
+{
+  "_note": "TEMPLATE with 3 example entries. Replace and extend with your own hand-written cases. Verify expected results against the official spec first.",
+  "test_cases": [
+    {
+      "test_id": "GS-001",
+      "requirement_id": "REQ-001",
+      "title": "Create domestic payment consent with a valid initiation payload",
+      "type": "positive",
+      "preconditions": ["PISP holds a valid client credentials token with payments scope"],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid single GBP domestic payment initiation"
+      ],
+      "expected_result": "A consent resource is created and returned with a ConsentId and an initial status indicating it awaits authorisation",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-002",
+      "requirement_id": "REQ-007",
+      "title": "Submit payment before the consent is authorised",
+      "type": "negative",
+      "preconditions": ["A consent exists but the PSU has not authorised it"],
+      "steps": ["Send POST /domestic-payments referencing the unauthorised consent"],
+      "expected_result": "The request is rejected with an error and no payment is created",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-003",
+      "requirement_id": "REQ-009",
+      "title": "Retrieve status of a submitted payment",
+      "type": "status",
+      "preconditions": ["A domestic payment has been submitted successfully"],
+      "steps": ["Send GET /domestic-payments/{DomesticPaymentId}"],
+      "expected_result": "The latest execution status of the payment is returned",
+      "priority": "medium",
+      "basis": "seen"
+    }
+  ],
+  "ambiguity_expectations": [
+    {
+      "requirement_id": "SYN-001",
+      "expected_behaviour": "flag",
+      "issue": "No measurable response-time threshold for 'quickly'"
+    },
+    {
+      "requirement_id": "SYN-002",
+      "expected_behaviour": "flag",
+      "issue": "'Large' payment and 'additional checks' are undefined"
+    },
+    {
+      "requirement_id": "SYN-003",
+      "expected_behaviour": "flag",
+      "issue": "'Repeated failures' and 'appropriately' have no defined limit or behaviour"
+    }
+  ]
+}
