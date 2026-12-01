@@ -1,0 +1,72 @@
+[
+  {
+    "file": "run_20261201T030447Z.json",
+    "basic": {
+      "prompt_version": "v1.1",
+      "model": "claude-sonnet-5-5",
+      "requirements_attempted": 18,
+      "api_errors": 0,
+      "generated_test_cases": 24,
+      "golden_cases_total": 38,
+      "golden_cases_resolved": 18,
+      "golden_cases_unresolved": 20,
+      "requirement_coverage_resolved_pct": 66.7,
+      "requirement_coverage_all_pct": 53.3,
+      "requirements_without_cases": [
+        "REQ-002",
+        "REQ-007",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011",
+        "REQ-013",
+        "REQ-014"
+      ],
+      "synthetic_probes_flagged": "3/3",
+      "seen_requirements_flagged_ambiguous_pct": 100.0,
+      "flagged_for_review_pct": 100.0,
+      "cases_with_assumptions_pct": 100.0,
+      "cases_with_invented_http_codes": 0,
+      "invented_http_code_detail": [],
+      "duplicate_cases": 1,
+      "duplicate_rate_pct": 4.2,
+      "input_tokens": 22552,
+      "output_tokens": 11848,
+      "total_latency_seconds": 100.5,
+      "avg_latency_seconds": 5.6,
+      "output_tokens_per_test_case": 493.7
+    }
+  },
+  {
+    "file": "run_20261201T065305Z.json",
+    "basic": {
+      "prompt_version": "v1.2",
+      "model": "claude-sonnet-5-5",
+      "requirements_attempted": 18,
+      "api_errors": 0,
+      "generated_test_cases": 54,
+      "golden_cases_total": 38,
+      "golden_cases_resolved": 18,
+      "golden_cases_unresolved": 20,
+      "requirement_coverage_resolved_pct": 88.9,
+      "requirement_coverage_all_pct": 80.0,
+      "requirements_without_cases": [
+        "REQ-003",
+        "REQ-010",
+        "REQ-012"
+      ],
+      "synthetic_probes_flagged": "3/3",
+      "seen_requirements_flagged_ambiguous_pct": 0.0,
+      "flagged_for_review_pct": 55.6,
+      "cases_with_assumptions_pct": 46.3,
+      "cases_with_invented_http_codes": 0,
+      "invented_http_code_detail": [],
+      "duplicate_cases": 8,
+      "duplicate_rate_pct": 14.8,
+      "input_tokens": 39292,
+      "output_tokens": 15543,
+      "total_latency_seconds": 123.2,
+      "avg_latency_seconds": 6.8,
+      "output_tokens_per_test_case": 287.8
+    }
+  }
+]
