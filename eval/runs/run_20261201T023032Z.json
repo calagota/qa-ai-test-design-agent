@@ -1,0 +1,22 @@
+{
+  "run_metadata": {
+    "timestamp_utc": "20261201T023032Z",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "v1",
+    "spec_file": "domestic-payments-requirements.md",
+    "requirements_attempted": 2
+  },
+  "results": [],
+  "errors": [
+    {
+      "requirement_id": "REQ-001",
+      "error": "API error: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'tool_choice: type \"tool\" and \"any\" are not supported for this model.'}, 'request_id': 'req_011ChaDhhsMAboxzAQJzd2CU'}",
+      "needs_human_review": true
+    },
+    {
+      "requirement_id": "SYN-001",
+      "error": "API error: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'tool_choice: type \"tool\" and \"any\" are not supported for this model.'}, 'request_id': 'req_011ChaDhkTcdjHcUC1WYjcuK'}",
+      "needs_human_review": true
+    }
+  ]
+}

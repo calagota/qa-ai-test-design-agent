@@ -1,0 +1,911 @@
+{
+  "run_metadata": {
+    "timestamp_utc": "20261201T030447Z",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "v1.1",
+    "strict_tool_schema": true,
+    "spec_file": "domestic-payments-requirements.md",
+    "requirements_attempted": 18
+  },
+  "results": [
+    {
+      "requirement_id": "REQ-001",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement states only that a PISP can create a domestic payment consent via POST /domestic-payment-consents. It does not define the request payload, mandatory fields, validation rules, success status code, response body, consent status values, or error behaviour for invalid or unauthorised callers.",
+        "missing_information": [
+          "Request body schema and mandatory/optional fields",
+          "Expected success HTTP status code",
+          "Response body contents (e.g. consent identifier, status)",
+          "Initial consent status after creation",
+          "Authentication/authorisation mechanism and the expected result for a non-PISP or unauthenticated caller",
+          "Validation rules and error response format/codes for invalid requests"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [
+        {
+          "title": "PISP creates a domestic payment consent with a valid request",
+          "type": "positive",
+          "preconditions": [
+            "The caller is a registered PISP with valid credentials",
+            "A valid request payload is available per the API specification"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with the valid payload as the PISP"
+          ],
+          "expected_result": "The request is accepted and the consent is created, as indicated by a successful response (specific status code and body not defined in the requirement). The response identifies the created consent.",
+          "priority": "high",
+          "assumptions": "A successful response is a 2xx and identifies the created consent; the exact status code, payload and response fields are not specified in the requirement."
+        },
+        {
+          "title": "Unauthenticated caller cannot create a domestic payment consent",
+          "type": "security",
+          "preconditions": [
+            "No valid credentials or access token are available to the caller"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents without any authentication credentials"
+          ],
+          "expected_result": "The request is rejected and no consent is created. The specific status code and error format are not defined in the requirement.",
+          "priority": "medium",
+          "assumptions": "The requirement implies that only a PISP can create consents, so unauthenticated calls must be rejected; the mechanism and error code are unknown."
+        }
+      ],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed",
+        "test case contains assumptions"
+      ],
+      "usage": {
+        "input_tokens": 1249,
+        "output_tokens": 734
+      },
+      "latency_seconds": 6.1
+    },
+    {
+      "requirement_id": "REQ-002",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement states what the initiation payload describes (one domestic GBP payment from a debtor account to a creditor) but does not name fields, mandatory/optional elements, formats, or the system behaviour/error response when the payload does not conform. Only high-level conformance can be tested.",
+        "missing_information": [
+          "Field names and structure of the initiation payload (amount, currency, debtor account, creditor)",
+          "Which elements are mandatory vs optional",
+          "Validation rules (formats, amount limits, account identifier schemes)",
+          "Expected error response/status when payload describes a non-domestic, non-GBP, or multiple payments",
+          "Whether debtor account must be supplied by the payload or can be selected later",
+          "Definition of 'domestic' (e.g. UK-only accounts) "
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed"
+      ],
+      "usage": {
+        "input_tokens": 1253,
+        "output_tokens": 381
+      },
+      "latency_seconds": 4.38
+    },
+    {
+      "requirement_id": "REQ-003",
+      "requirement_status": "Verify",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement states that initiation payload fields have length and format limits but does not state the actual limits or formats. It explicitly says they must be confirmed from the official spec. Boundary values, valid and invalid formats, and the error response cannot be determined from the requirement.",
+        "missing_information": [
+          "Exact maximum and minimum length for InstructionIdentification",
+          "Exact permitted format or character set for InstructionIdentification",
+          "Exact maximum and minimum length for Reference",
+          "Exact permitted format or character set for Reference",
+          "Full list of other initiation payload fields that have length or format limits",
+          "Expected error response (HTTP status, error code, message) when a limit is violated",
+          "Whether validation failure rejects the whole request",
+          "Link or version of the official spec that defines the limits"
+        ],
+        "confidence": "high"
+      },
+      "test_cases": [
+        {
+          "title": "Initiation payload with InstructionIdentification and Reference within spec limits is accepted",
+          "type": "positive",
+          "preconditions": [
+            "Official spec limits for InstructionIdentification and Reference have been confirmed",
+            "Caller is authorised to submit a payment initiation request"
+          ],
+          "steps": [
+            "Build an initiation payload with InstructionIdentification and Reference values that conform to the confirmed length and format limits",
+            "Submit the initiation request"
+          ],
+          "expected_result": "The request is not rejected for length or format validation reasons on InstructionIdentification or Reference.",
+          "priority": "medium",
+          "assumptions": "Valid values are taken from the official spec, which is not in the requirement. The expected result is kept to the absence of a length or format rejection because the success response is not defined."
+        },
+        {
+          "title": "InstructionIdentification exceeding the maximum length is rejected",
+          "type": "negative",
+          "preconditions": [
+            "Official spec maximum length for InstructionIdentification has been confirmed"
+          ],
+          "steps": [
+            "Build an otherwise valid initiation payload",
+            "Set InstructionIdentification to a value one character longer than the confirmed maximum",
+            "Submit the initiation request"
+          ],
+          "expected_result": "The request is rejected with a validation error that identifies the length violation. The exact status and code are to be confirmed from the spec.",
+          "priority": "high",
+          "assumptions": "A value over the limit is rejected. The requirement does not state the rejection behaviour."
+        },
+        {
+          "title": "Reference exceeding the maximum length is rejected",
+          "type": "negative",
+          "preconditions": [
+            "Official spec maximum length for Reference has been confirmed"
+          ],
+          "steps": [
+            "Build an otherwise valid initiation payload",
+            "Set Reference to a value one character longer than the confirmed maximum",
+            "Submit the initiation request"
+          ],
+          "expected_result": "The request is rejected with a validation error that identifies the length violation. The exact status and code are to be confirmed from the spec.",
+          "priority": "high",
+          "assumptions": "A value over the limit is rejected. The requirement does not state the rejection behaviour."
+        },
+        {
+          "title": "InstructionIdentification and Reference at exact maximum length boundary",
+          "type": "boundary",
+          "preconditions": [
+            "Official spec maximum lengths for both fields have been confirmed"
+          ],
+          "steps": [
+            "Build an otherwise valid initiation payload",
+            "Set InstructionIdentification to a value of exactly the confirmed maximum length",
+            "Set Reference to a value of exactly the confirmed maximum length",
+            "Submit the initiation request"
+          ],
+          "expected_result": "The request is not rejected for length reasons on either field.",
+          "priority": "medium",
+          "assumptions": "The maximum length is inclusive. This must be confirmed in the spec."
+        },
+        {
+          "title": "InstructionIdentification with characters outside the permitted format is rejected",
+          "type": "negative",
+          "preconditions": [
+            "Official spec format or character set for InstructionIdentification has been confirmed"
+          ],
+          "steps": [
+            "Build an otherwise valid initiation payload",
+            "Set InstructionIdentification to a value containing a character that the confirmed format does not allow",
+            "Submit the initiation request"
+          ],
+          "expected_result": "The request is rejected with a validation error that identifies the format violation. The exact status and code are to be confirmed from the spec.",
+          "priority": "high",
+          "assumptions": "A format violation causes rejection. The requirement does not state the rejection behaviour."
+        }
+      ],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "missing information listed",
+        "source requirement not yet verified against the official spec",
+        "test case contains assumptions"
+      ],
+      "usage": {
+        "input_tokens": 1270,
+        "output_tokens": 1485
+      },
+      "latency_seconds": 10.21
+    },
+    {
+      "requirement_id": "REQ-004",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement states only that a PISP can retrieve an existing consent via GET /domestic-payment-consents/{ConsentId}. It does not define the response status code, response body fields, authentication/authorisation requirements, or behaviour for non-existent, malformed, or other-PISP consents. Expected results can only be written at a high level.",
+        "missing_information": [
+          "Success response status code",
+          "Response body structure and fields",
+          "Authentication/authorisation mechanism and token requirements",
+          "Error response status code and body for non-existent ConsentId",
+          "Behaviour for malformed ConsentId",
+          "Behaviour when a PISP requests a consent created by another PISP",
+          "Required request headers"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [
+        {
+          "title": "PISP retrieves an existing consent by ConsentId",
+          "type": "positive",
+          "preconditions": [
+            "A consent exists and its ConsentId is known",
+            "The PISP is authorised to call the API and is the one that owns the consent"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} using the existing ConsentId",
+            "Observe the response"
+          ],
+          "expected_result": "The request is accepted and the response returns the consent identified by the requested ConsentId (the response contains that ConsentId). Exact status code and body fields are not specified.",
+          "priority": "high",
+          "assumptions": "Assumed the PISP is authenticated and owns the consent, since the requirement does not describe access rules. Success is judged by a successful response containing the requested consent, as no status code is defined."
+        },
+        {
+          "title": "Retrieval of a non-existent ConsentId does not return a consent",
+          "type": "negative",
+          "preconditions": [
+            "The PISP is authorised to call the API",
+            "No consent exists with the ConsentId to be used"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} with a ConsentId that does not exist",
+            "Observe the response"
+          ],
+          "expected_result": "No consent is returned; the response indicates failure (an error response). Specific status code and error body are not specified.",
+          "priority": "medium",
+          "assumptions": "Assumed a non-existent consent yields an error response rather than a consent; the exact code is unknown."
+        },
+        {
+          "title": "Retrieval without valid PISP authorisation is not permitted",
+          "type": "security",
+          "preconditions": [
+            "A consent exists and its ConsentId is known"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} without credentials or with invalid credentials",
+            "Observe the response"
+          ],
+          "expected_result": "The consent data is not returned to the unauthenticated caller. Specific status code is not specified.",
+          "priority": "medium",
+          "assumptions": "Assumed the endpoint requires PISP authentication, which the requirement implies only through the PISP role; the mechanism is not stated."
+        }
+      ],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed",
+        "test case contains assumptions"
+      ],
+      "usage": {
+        "input_tokens": 1257,
+        "output_tokens": 993
+      },
+      "latency_seconds": 7.13
+    },
+    {
+      "requirement_id": "REQ-005",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement states that the PSU must authorise the consent with the bank via strong customer authentication before payment submission. It does not specify the API behaviour when this is not met (rejection response, error code, HTTP status), the consent states or how authorisation is represented, or the SCA method. Expected results can only be written at the level of 'payment is not accepted/submitted' versus 'payment can be submitted'.",
+        "missing_information": [
+          "Error response, HTTP status or error code returned when a payment is submitted with unauthorised consent",
+          "Names/values of consent states and how authorisation status is observed",
+          "Endpoints and request fields used to create consent, authorise it and submit payment",
+          "SCA method(s) and what counts as successful authentication",
+          "Behaviour for consent that is rejected, expired, revoked or already used",
+          "Whether authorisation is evidenced by the bank to the API caller (e.g. token or status)"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [
+        {
+          "title": "Payment submission succeeds after PSU authorises consent with SCA",
+          "type": "positive",
+          "preconditions": [
+            "A payment consent exists for the PSU",
+            "PSU has completed strong customer authentication with the bank and authorised the consent"
+          ],
+          "steps": [
+            "Submit the payment referencing the authorised consent"
+          ],
+          "expected_result": "The payment submission is accepted by the service (not rejected for lack of consent authorisation).",
+          "priority": "high",
+          "assumptions": "Submission references the consent in some way; the exact mechanism is not defined in the requirement."
+        },
+        {
+          "title": "Payment submission is not accepted when consent has not been authorised",
+          "type": "negative",
+          "preconditions": [
+            "A payment consent exists for the PSU",
+            "PSU has not performed strong customer authentication; consent is not authorised"
+          ],
+          "steps": [
+            "Attempt to submit the payment referencing the unauthorised consent"
+          ],
+          "expected_result": "The payment is not submitted/processed; the request is rejected and no payment is created. The specific error code/status is not verified because it is not specified.",
+          "priority": "high",
+          "assumptions": "Rejection is observable as a failed response and no payment resource being created."
+        },
+        {
+          "title": "Payment submission cannot bypass SCA by being submitted immediately after consent creation",
+          "type": "security",
+          "preconditions": [
+            "A payment consent has just been created and the PSU has not been redirected to or interacted with the bank for authentication"
+          ],
+          "steps": [
+            "Submit the payment immediately after consent creation without any authorisation step"
+          ],
+          "expected_result": "The payment is not submitted/processed and no payment is created.",
+          "priority": "high",
+          "assumptions": "Consent creation does not itself constitute authorisation."
+        }
+      ],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed",
+        "test case contains assumptions"
+      ],
+      "usage": {
+        "input_tokens": 1261,
+        "output_tokens": 947
+      },
+      "latency_seconds": 7.89
+    },
+    {
+      "requirement_id": "REQ-006",
+      "requirement_status": "Verify",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement states that a PISP can call GET /domestic-payment-consents/{ConsentId}/funds-confirmation to check funds availability, but it says the preconditions (e.g. consent status) must be confirmed and does not define them. It also does not define the response structure, the meaning of 'funds available' vs 'not available', or error behaviour. Expected results can only be written at a high level.",
+        "missing_information": [
+          "Required consent status(es) for the funds-confirmation call to succeed",
+          "Response body structure and field names for the funds availability result",
+          "Success HTTP status code",
+          "Error responses/status codes for invalid or non-existent ConsentId",
+          "Behaviour when consent is in a status that does not permit funds confirmation",
+          "Authentication/authorization requirements and behaviour when a PISP requests a consent it does not own",
+          "Whether the call has side effects on the consent"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [
+        {
+          "title": "PISP retrieves funds availability for an existing consent",
+          "type": "positive",
+          "preconditions": [
+            "A domestic payment consent exists and was created by the calling PISP",
+            "The consent is in a status that permits funds confirmation (to be confirmed)",
+            "The PISP holds valid credentials"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation with the valid ConsentId"
+          ],
+          "expected_result": "The API returns a successful response that contains an indication of funds availability for the consent. The exact status code and body fields are not specified in the requirement.",
+          "priority": "high",
+          "assumptions": "Assumes the consent status used is valid for funds confirmation; the specific status is not defined in the requirement."
+        },
+        {
+          "title": "Funds confirmation for a non-existent ConsentId",
+          "type": "negative",
+          "preconditions": [
+            "The PISP holds valid credentials",
+            "No consent exists with the ConsentId used"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation with a ConsentId that does not exist"
+          ],
+          "expected_result": "The request is not processed as a successful funds confirmation; an error response is returned and no funds availability result is provided. The specific error code is not specified.",
+          "priority": "medium",
+          "assumptions": "Assumes an error response is expected for an unknown ConsentId."
+        },
+        {
+          "title": "Funds confirmation without valid authentication",
+          "type": "security",
+          "preconditions": [
+            "A domestic payment consent exists"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation without valid credentials"
+          ],
+          "expected_result": "The request is rejected and no funds availability information is returned. The specific error code is not specified.",
+          "priority": "medium",
+          "assumptions": "Assumes the endpoint requires PISP authentication, which the requirement implies but does not detail."
+        }
+      ],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed",
+        "source requirement not yet verified against the official spec",
+        "test case contains assumptions"
+      ],
+      "usage": {
+        "input_tokens": 1284,
+        "output_tokens": 1042
+      },
+      "latency_seconds": 7.75
+    },
+    {
+      "requirement_id": "REQ-007",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement states only that a PISP submits a payment with POST /domestic-payments after authorisation. It does not define the request payload, required headers, the success response (status code, body), the error behaviour when authorisation is missing or invalid, or what 'authorisation' means technically (for example consent status or token). Detailed expected results cannot be written without inventing these.",
+        "missing_information": [
+          "Request body schema and mandatory fields for POST /domestic-payments",
+          "Required headers and authentication mechanism (e.g. token type)",
+          "Definition of 'after authorisation' (what consent or authorisation state or artefact must exist)",
+          "Success response status code and response body contents",
+          "Error response codes and bodies for unauthorised, not-yet-authorised, or invalid requests",
+          "Whether the submission is synchronous or asynchronous, and the resulting payment status values",
+          "Idempotency behaviour for duplicate submissions"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed"
+      ],
+      "usage": {
+        "input_tokens": 1247,
+        "output_tokens": 422
+      },
+      "latency_seconds": 4.48
+    },
+    {
+      "requirement_id": "REQ-008",
+      "requirement_status": "Verify",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement says the submitted payment must match the initiation details in the authorised consent, but it does not say which fields are compared. It also says mismatch handling 'must be confirmed' and gives no outcome. The response, error code, HTTP status and payment state for a mismatch are therefore unknown, and so is whether the payment is rejected at all.",
+        "missing_information": [
+          "Which initiation fields must match (for example amount, currency, creditor account, reference)",
+          "Confirmed mismatch handling: whether the payment is rejected or accepted, and the HTTP status",
+          "Error code and error message format for a mismatch",
+          "Resulting payment and consent state after a mismatch (for example whether the consent stays usable)",
+          "Whether any tolerance or comparison rule applies, such as exact match or case sensitivity",
+          "Whether a mismatch attempt is audited or logged"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed",
+        "source requirement not yet verified against the official spec"
+      ],
+      "usage": {
+        "input_tokens": 1258,
+        "output_tokens": 409
+      },
+      "latency_seconds": 4.48
+    },
+    {
+      "requirement_id": "REQ-009",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement states that a PISP can retrieve the latest execution status via GET /domestic-payments/{DomesticPaymentId}, but does not define the response structure, the status field name or possible status values, the authentication/authorisation rules, or the error behaviour for unknown or unauthorised payment IDs. Expected results can only be written at a high level.",
+        "missing_information": [
+          "Response body structure and name of the status field",
+          "Set of possible execution status values",
+          "Expected HTTP status code for a successful retrieval",
+          "Authentication/authorisation requirements (e.g. token type) for the call",
+          "Error response and HTTP status for a non-existent or malformed DomesticPaymentId",
+          "Behaviour when a PISP requests a payment created by a different PISP",
+          "Definition of 'latest' (e.g. how quickly status changes are reflected)"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [
+        {
+          "title": "Retrieve execution status of an existing payment",
+          "type": "positive",
+          "preconditions": [
+            "A domestic payment exists and was created by the calling PISP",
+            "The PISP holds valid credentials for the API"
+          ],
+          "steps": [
+            "Send GET /domestic-payments/{DomesticPaymentId} using the ID of the existing payment",
+            "Inspect the response"
+          ],
+          "expected_result": "The request succeeds and the response contains the execution status information of the identified payment.",
+          "priority": "high",
+          "assumptions": "Success is assumed to be indicated by a 2xx response; the exact code and body fields are not specified."
+        },
+        {
+          "title": "Status reflects latest state after the payment status changes",
+          "type": "status",
+          "preconditions": [
+            "A domestic payment exists whose execution status has changed since it was created",
+            "The PISP holds valid credentials"
+          ],
+          "steps": [
+            "Send GET /domestic-payments/{DomesticPaymentId} for the payment",
+            "Compare the returned status with the current actual state of the payment in the system under test"
+          ],
+          "expected_result": "The returned status matches the current (latest) execution status of the payment, not an earlier state.",
+          "priority": "high",
+          "assumptions": "The current state can be observed through a back-end or test-harness reference; timing of status propagation is not specified."
+        },
+        {
+          "title": "Request for a non-existent DomesticPaymentId",
+          "type": "negative",
+          "preconditions": [
+            "The PISP holds valid credentials",
+            "The chosen DomesticPaymentId does not correspond to any payment"
+          ],
+          "steps": [
+            "Send GET /domestic-payments/{DomesticPaymentId} with the non-existent ID"
+          ],
+          "expected_result": "The request is not fulfilled with a success response and no payment status is returned for the ID.",
+          "priority": "medium",
+          "assumptions": "An error response is expected, but the specific status code and body are not defined in the requirement."
+        },
+        {
+          "title": "Request without valid authorisation",
+          "type": "security",
+          "preconditions": [
+            "A domestic payment exists"
+          ],
+          "steps": [
+            "Send GET /domestic-payments/{DomesticPaymentId} without credentials or with invalid credentials"
+          ],
+          "expected_result": "The payment status is not returned to the caller.",
+          "priority": "medium",
+          "assumptions": "Authentication is assumed to be required for a banking API; the requirement does not state this explicitly."
+        }
+      ],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed",
+        "test case contains assumptions"
+      ],
+      "usage": {
+        "input_tokens": 1263,
+        "output_tokens": 1117
+      },
+      "latency_seconds": 8.53
+    },
+    {
+      "requirement_id": "REQ-010",
+      "requirement_status": "Verify",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement says payment status moves through defined states, but it does not list the states or the allowed transitions. It explicitly says both must be confirmed. Without them, the expected result of any specific state or transition test cannot be written.",
+        "missing_information": [
+          "The complete set of payment states",
+          "The initial state of a newly created payment",
+          "The allowed state transitions (from-state to to-state)",
+          "Which states are terminal",
+          "The expected response or error when a disallowed transition is attempted",
+          "What triggers each transition (API call, system event, external callback)",
+          "How the current status is exposed (endpoint or field)",
+          "Authorization rules for who may trigger or view status changes"
+        ],
+        "confidence": "high"
+      },
+      "test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "missing information listed",
+        "source requirement not yet verified against the official spec"
+      ],
+      "usage": {
+        "input_tokens": 1250,
+        "output_tokens": 343
+      },
+      "latency_seconds": 3.38
+    },
+    {
+      "requirement_id": "REQ-011",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement does not name the endpoints it covers, the TLS versions or ciphers that are acceptable, the name of the payments scope, the OAuth 2.0 grant type, or the expected error responses for rejected requests. Expected results for the negative cases therefore can only be stated at a general level: the request is rejected and no payment is processed.",
+        "missing_information": [
+          "Which endpoints/operations are in scope",
+          "Minimum TLS version and permitted cipher suites",
+          "Behavior for plain HTTP requests (reject, refuse connection, or redirect)",
+          "Name/value of the payments scope",
+          "OAuth 2.0 grant type and token format/validation method",
+          "Expected HTTP status codes and error body for missing, invalid, expired, or wrong-scope tokens",
+          "Whether mutual TLS is required"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed"
+      ],
+      "usage": {
+        "input_tokens": 1251,
+        "output_tokens": 394
+      },
+      "latency_seconds": 3.84
+    },
+    {
+      "requirement_id": "REQ-012",
+      "requirement_status": "Verify",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement states that a duplicate payment request must not create two payments, but it says the idempotency mechanism and the window must still be confirmed. It doesn't define how a duplicate is identified (for example a key or a payload match). It doesn't define how long duplicates are detected. It doesn't define what the second request returns. Expected results can only be written at the level of 'only one payment is created'.",
+        "missing_information": [
+          "Idempotency mechanism (how a duplicate request is identified, e.g. client-supplied key, payload comparison, or other)",
+          "Idempotency window (how long duplicate detection applies) and behavior after the window expires",
+          "Expected response to the duplicate request (same response replayed, error, status code)",
+          "Behavior when the same key or identical request is sent with a different payload",
+          "Behavior for concurrent or simultaneous duplicate submissions",
+          "Which payment request fields define 'the same' request"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [
+        {
+          "title": "Identical payment request submitted twice creates only one payment",
+          "type": "positive",
+          "preconditions": [
+            "Authenticated client with a valid, fundable account",
+            "Payment request payload prepared; no prior payment from this request exists"
+          ],
+          "steps": [
+            "Submit the payment request",
+            "Submit the exact same payment request again (same payload and same identifying attributes)",
+            "Query the payments/transactions for the account"
+          ],
+          "expected_result": "Only one payment exists for the request. The account is debited once. The duplicate does not create a second payment.",
+          "priority": "high",
+          "assumptions": "The second request is sent immediately, i.e. inside any reasonable idempotency window. 'Same request' is taken to mean a byte-identical request, since the identification mechanism is not defined."
+        },
+        {
+          "title": "Duplicate payment request sent concurrently creates only one payment",
+          "type": "negative",
+          "preconditions": [
+            "Authenticated client with a valid, fundable account",
+            "No prior payment from this request exists"
+          ],
+          "steps": [
+            "Submit two identical payment requests at the same moment (in parallel)",
+            "Query the payments/transactions for the account"
+          ],
+          "expected_result": "At most one payment is created and the account is debited once. The response to each request is recorded.",
+          "priority": "medium",
+          "assumptions": "The requirement is assumed to cover simultaneous duplicates as well as sequential ones. Concurrency is not explicitly stated."
+        }
+      ],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed",
+        "source requirement not yet verified against the official spec",
+        "test case contains assumptions"
+      ],
+      "usage": {
+        "input_tokens": 1258,
+        "output_tokens": 853
+      },
+      "latency_seconds": 6.93
+    },
+    {
+      "requirement_id": "REQ-013",
+      "requirement_status": "Verify",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement says requests without a valid token or with an unauthorised consent are rejected with an error, but the exact error codes are explicitly unconfirmed. It does not define the endpoint, what makes a token invalid, what makes a consent unauthorised, or the error response format. Expected results can only be written at the level of 'request is rejected with an error'.",
+        "missing_information": [
+          "Exact error codes (HTTP status and/or application error codes) for missing/invalid token",
+          "Exact error codes for unauthorised consent",
+          "Whether missing, expired, malformed and tampered tokens return the same error",
+          "Definition of 'unauthorised consent' (e.g. revoked, expired, wrong scope, not granted)",
+          "Error response body structure and messages",
+          "Which endpoint(s) the requirement applies to"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed",
+        "source requirement not yet verified against the official spec"
+      ],
+      "usage": {
+        "input_tokens": 1261,
+        "output_tokens": 388
+      },
+      "latency_seconds": 3.65
+    },
+    {
+      "requirement_id": "REQ-014",
+      "requirement_status": "Verify",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement does not define the standard error response structure (field names, format) or how server-side failures are distinguished from client errors (e.g., status code classes, error codes, or a type field). Expected results cannot be precisely specified without these details.",
+        "missing_information": [
+          "Definition of the standard error response structure (fields, data types, mandatory/optional)",
+          "Mechanism used to distinguish server-side failures from client errors (HTTP status code ranges, error category field, etc.)",
+          "Which endpoints/operations are in scope",
+          "Specific error scenarios and their expected codes/messages",
+          "Whether sensitive internal details must be excluded from server-error responses"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed",
+        "source requirement not yet verified against the official spec"
+      ],
+      "usage": {
+        "input_tokens": 1248,
+        "output_tokens": 340
+      },
+      "latency_seconds": 3.82
+    },
+    {
+      "requirement_id": "REQ-015",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement states amounts are GBP only but does not specify which endpoint(s)/fields it applies to, how currency is represented in requests/responses (e.g., a currency field or implicit), or what the system must do when a non-GBP currency is supplied (rejection, error code, message). Expected results for negative cases cannot be defined precisely.",
+        "missing_information": [
+          "Which API operations and amount fields are in scope",
+          "How currency is represented in request/response (explicit currency field or implicit GBP)",
+          "Expected behaviour when a non-GBP currency is submitted (error code, message, HTTP status)",
+          "Expected behaviour when currency is omitted",
+          "Amount format, precision and limits (not stated)",
+          "Definition of 'this scope'"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [
+        {
+          "title": "Amount processed in GBP for in-scope operation",
+          "type": "positive",
+          "preconditions": [
+            "An in-scope API operation that accepts an amount is available",
+            "Caller is authenticated and authorised"
+          ],
+          "steps": [
+            "Submit a valid request with an amount denominated in GBP",
+            "Inspect the response"
+          ],
+          "expected_result": "The request is accepted and any amount returned in the response is denominated in GBP.",
+          "priority": "high",
+          "assumptions": "Assumes a valid GBP request can be formed for an in-scope operation; the operation and the way currency is expressed are not specified in the requirement."
+        },
+        {
+          "title": "Non-GBP currency is not accepted as a valid amount currency",
+          "type": "negative",
+          "preconditions": [
+            "An in-scope API operation that accepts an amount is available",
+            "Caller is authenticated and authorised"
+          ],
+          "steps": [
+            "Submit an otherwise valid request with the amount specified in a non-GBP currency (e.g., USD)",
+            "Inspect the response and confirm no transaction or state change occurred"
+          ],
+          "expected_result": "The request is not processed as a non-GBP amount: no payment or state change is made in a currency other than GBP. The exact error code and message are not defined by the requirement.",
+          "priority": "high",
+          "assumptions": "Assumes the API provides a way to specify currency and that non-GBP input is rejected rather than converted; the requirement does not state this."
+        }
+      ],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed",
+        "test case contains assumptions"
+      ],
+      "usage": {
+        "input_tokens": 1236,
+        "output_tokens": 805
+      },
+      "latency_seconds": 6.76
+    },
+    {
+      "requirement_id": "SYN-001",
+      "requirement_status": "Synthetic",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The term 'quickly' is not quantified. No response time threshold, percentile, load condition, or measurement point is given, so a pass/fail expected result for performance cannot be defined. The requirement also does not define what a valid payment status request looks like or what a correct response contains.",
+        "missing_information": [
+          "Maximum acceptable response time (e.g., threshold value and unit)",
+          "Statistical basis for the threshold (average, percentile, or every request)",
+          "Load/concurrency conditions under which the response time applies",
+          "Measurement point (server-side processing vs. end-to-end client latency)",
+          "Payment status request endpoint, format, and expected response content",
+          "Whether the time requirement applies to error responses and to not-found payments"
+        ],
+        "confidence": "high"
+      },
+      "test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "missing information listed"
+      ],
+      "usage": {
+        "input_tokens": 1237,
+        "output_tokens": 366
+      },
+      "latency_seconds": 3.59
+    },
+    {
+      "requirement_id": "SYN-002",
+      "requirement_status": "Synthetic",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement does not define what a 'large' payment is (no threshold or currency), what 'additional checks' are, when they are triggered ('may require' is non-deterministic), or what the observable outcome is (pass, fail, hold, rejection, or response). No expected result can be written without guessing.",
+        "missing_information": [
+          "Definition or threshold of a 'large' payment (amount, currency, per-transaction vs. cumulative)",
+          "What the 'additional checks' consist of (e.g. type, who performs them, automated or manual)",
+          "Conditions under which checks are required versus not required ('may require')",
+          "Observable outcome when checks are triggered (payment status, response code, message)",
+          "Outcome when additional checks pass or fail",
+          "Whether the payment status or any other state changes while checks are pending"
+        ],
+        "confidence": "high"
+      },
+      "test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "missing information listed"
+      ],
+      "usage": {
+        "input_tokens": 1232,
+        "output_tokens": 391
+      },
+      "latency_seconds": 3.99
+    },
+    {
+      "requirement_id": "SYN-003",
+      "requirement_status": "Synthetic",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement does not define what 'repeated failures' are (e.g., failed logins, failed payments, failed API calls), how many repetitions count as 'repeated', within what time window, or what 'handled appropriately' means (lockout, throttling, alerting, error message, retry). No observable expected result can be derived without inventing details.",
+        "missing_information": [
+          "Which type of failure is in scope (authentication, transaction, payment, system/API error, etc.)",
+          "Threshold for 'repeated' (number of failures)",
+          "Time window over which failures are counted",
+          "Definition of 'appropriate handling' (lockout, rate limiting, delay, notification, logging, escalation)",
+          "Expected API response (status code, error message) when the threshold is reached",
+          "Duration and release/unlock conditions of any restriction",
+          "Scope of tracking (per user, per account, per IP, per device)",
+          "Whether the failure counter resets after a success or after a time period"
+        ],
+        "confidence": "high"
+      },
+      "test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "missing information listed"
+      ],
+      "usage": {
+        "input_tokens": 1237,
+        "output_tokens": 438
+      },
+      "latency_seconds": 3.59
+    }
+  ],
+  "errors": []
+}

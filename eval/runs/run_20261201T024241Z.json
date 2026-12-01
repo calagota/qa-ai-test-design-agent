@@ -1,0 +1,103 @@
+{
+  "run_metadata": {
+    "timestamp_utc": "20261201T024241Z",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "v1.1",
+    "strict_tool_schema": true,
+    "spec_file": "domestic-payments-requirements.md",
+    "requirements_attempted": 2
+  },
+  "results": [
+    {
+      "requirement_id": "REQ-001",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement states only that a PISP can create a domestic payment consent via POST /domestic-payment-consents. It does not define the request payload, mandatory fields, validation rules, authentication/authorization mechanism, success status code, response body, or error behaviour.",
+        "missing_information": [
+          "Request body schema and mandatory/optional fields",
+          "Expected success HTTP status code and response body (e.g. consent identifier, consent status)",
+          "Initial status of a newly created consent",
+          "Authentication/authorization requirements for the PISP (token type, scopes)",
+          "Error responses and codes for invalid or missing data",
+          "Behaviour for non-PISP callers (e.g. AISP or unauthenticated clients)",
+          "Idempotency or duplicate-request handling"
+        ],
+        "confidence": "low"
+      },
+      "test_cases": [
+        {
+          "title": "PISP creates a domestic payment consent with a valid request",
+          "type": "positive",
+          "preconditions": [
+            "PISP is registered and holds valid credentials for calling the API",
+            "A valid request payload per the API specification is available"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents as the PISP with a valid request payload",
+            "Observe the response"
+          ],
+          "expected_result": "The request is accepted and a domestic payment consent is created; the response indicates success (specific status code and body content are not defined in the requirement).",
+          "priority": "high",
+          "assumptions": "A valid payload exists per the API specification; success is interpreted as a 2xx response because the exact status code is not specified."
+        },
+        {
+          "title": "Unauthenticated caller attempts to create a domestic payment consent",
+          "type": "security",
+          "preconditions": [
+            "A valid request payload is available",
+            "No credentials are presented"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents without any authentication credentials",
+            "Observe the response"
+          ],
+          "expected_result": "No consent is created and the request is rejected (specific status code and error body are not defined in the requirement).",
+          "priority": "medium",
+          "assumptions": "The API requires authentication for a PISP-only operation; this is implied by the 'A PISP can' wording but not explicitly stated."
+        }
+      ],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "low confidence",
+        "missing information listed",
+        "test case contains assumptions"
+      ],
+      "usage": {
+        "input_tokens": 1249,
+        "output_tokens": 768
+      },
+      "latency_seconds": 8.88
+    },
+    {
+      "requirement_id": "SYN-001",
+      "requirement_status": "Synthetic",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The term 'quickly' is not quantified. No response-time threshold, percentile, load condition, or measurement point is given, so a pass/fail expected result cannot be written. The requirement also does not define what a 'payment status request' is (endpoint, inputs, or the response content).",
+        "missing_information": [
+          "Maximum acceptable response time (e.g. threshold value and unit)",
+          "Statistical basis for the threshold (average, percentile, or maximum)",
+          "Load/concurrency conditions under which the threshold applies",
+          "Measurement point (server-side processing vs. end-to-end client latency)",
+          "Definition of the payment status request (endpoint, method, identifiers, expected response)",
+          "Whether the threshold applies to error responses (e.g. unknown payment ID) as well as successful ones"
+        ],
+        "confidence": "high"
+      },
+      "test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "missing information listed"
+      ],
+      "usage": {
+        "input_tokens": 1237,
+        "output_tokens": 392
+      },
+      "latency_seconds": 3.87
+    }
+  ],
+  "errors": []
+}
