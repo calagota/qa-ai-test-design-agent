@@ -1,5 +1,5 @@
 {
-  "_note": "TEMPLATE with 3 example entries. Replace and extend with your own hand-written cases. Verify expected results against the official spec first.",
+  "_note": "Replace {XXX_XXX} with exact correct values. Verify expected results against the official spec first.",
   "test_cases": [
     {
       "test_id": "GS-001",
@@ -77,11 +77,11 @@
     {
       "test_id": "GS-007",
       "requirement_id": "REQ-004",
-      "title": "Retrieve a consent using valid existing {ConsentId}",
+      "title": "Retrieve a consent using valid existing ConsentId",
       "type": "positive",
-      "preconditions": ["A consent exists with valid {ConsentId}"],
+      "preconditions": ["A consent exists with valid ConsentId"],
       "steps": [
-        "Send GET /domestic-payment-consents/{ConsentId} referencing the valid existing {ConsentId}"
+        "Send GET /domestic-payment-consents/{ConsentId} referencing the valid existing ConsentId"
       ],
       "expected_result": "The consent matching the requested {ConsentId} is returned, and its status is present",
       "priority": "high",
@@ -90,11 +90,11 @@
     {
       "test_id": "GS-008",
       "requirement_id": "REQ-004",
-      "title": "Retrieve a consent using a non-existent {ConsentId}",
+      "title": "Retrieve a consent using a non-existent ConsentId",
       "type": "negative",
       "preconditions": ["No consent exists for the {ConsentId} being requested"],
       "steps": [
-        "Send GET /domestic-payment-consents/{ConsentId} using the non-existent {ConsentId}"
+        "Send GET /domestic-payment-consents/{ConsentId} using the non-existent ConsentId"
       ],
       "expected_result": "The request is rejected with a client error, no consent data is returned, and no consent is created or changed",
       "priority": "high",
@@ -326,6 +326,236 @@
         "Send POST /domestic-payment-consents with a valid initiation where the amount is 0.00"
       ],
       "expected_result": "Outcome to be confirmed from the official spec (rejected with a client error, or accepted), and the golden set records the confirmed behaviour",
+      "priority": "medium",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-024",
+      "requirement_id": "REQ-006",
+      "title": "Funds confirmation when sufficient funds are available",
+      "type": "positive",
+      "preconditions": [
+        "A consent exists in status {REQUIRED_CONSENT_STATUS}",
+        "The debtor account holds sufficient funds for the payment amount"
+      ],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation"
+      ],
+      "expected_result": "The response indicates that funds are available, using the field {FUNDS_AVAILABLE_FIELD}",
+      "priority": "high",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-025",
+      "requirement_id": "REQ-006",
+      "title": "Funds confirmation when funds are insufficient",
+      "type": "negative",
+      "preconditions": [
+        "A consent exists in status {REQUIRED_CONSENT_STATUS}",
+        "The debtor account does not hold sufficient funds for the payment amount"
+      ],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation"
+      ],
+      "expected_result": "The response indicates that funds are not available, using the field {FUNDS_AVAILABLE_FIELD}",
+      "priority": "high",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-026",
+      "requirement_id": "REQ-006",
+      "title": "Funds confirmation for a consent not in the required status",
+      "type": "negative",
+      "preconditions": [
+      "A consent exists in status {NON_ELIGIBLE_CONSENT_STATUS}"
+      ],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation"
+      ],
+      "expected_result": "{EXPECTED_BEHAVIOUR_NON_ELIGIBLE_CONSENT}",
+      "priority": "medium",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-027",
+      "requirement_id": "REQ-008",
+      "title": "Submit payment with an amount different from the authorised consent",
+      "type": "negative",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments referencing the consent, with an amount that differs from the one in the consent initiation"
+      ],
+      "expected_result": "The request is rejected with {EXPECTED_ERROR_MISMATCH} and no payment resource is created",
+      "priority": "high",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-028",
+      "requirement_id": "REQ-008",
+      "title": "Submit payment with a creditor account different from the authorised consent",
+      "type": "negative",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments referencing the consent, with a creditor account that differs from the one in the consent initiation"
+      ],
+      "expected_result": "The request is rejected with {EXPECTED_ERROR_MISMATCH} and no payment resource is created",
+      "priority": "high",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-029",
+      "requirement_id": "REQ-010",
+      "title": "Initial status of a newly submitted payment",
+      "type": "status",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments referencing the consent"
+      ],
+      "expected_result": "The payment resource is created with status {INITIAL_STATUS}",
+      "priority": "high",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-030",
+      "requirement_id": "REQ-010",
+      "title": "Payment status progresses to a successful final status",
+      "type": "status",
+      "preconditions": [
+        "A payment has been submitted with status {INITIAL_STATUS}",
+        "The test environment completes the payment successfully"
+      ],
+      "steps": [
+        "Poll GET /domestic-payments/{DomesticPaymentId} until the status stops changing, up to {MAX_POLL_TIME}"
+      ],
+      "expected_result": "The status moves from {INITIAL_STATUS} to {SUCCESS_FINAL_STATUS} through only the transitions allowed by the spec ({ALLOWED_TRANSITIONS})",
+      "priority": "high",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-031",
+      "requirement_id": "REQ-010",
+      "title": "A payment in a final status does not change status again",
+      "type": "status",
+      "preconditions": [
+        "A payment has reached a final status ({FINAL_STATUSES})"
+      ],
+      "steps": [
+        "Send GET /domestic-payments/{DomesticPaymentId} repeatedly over {OBSERVATION_PERIOD}"
+      ],
+      "expected_result": "The status remains unchanged on every retrieval",
+      "priority": "medium",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-032",
+      "requirement_id": "REQ-012",
+      "title": "Duplicate submission with the same idempotency key",
+      "type": "positive",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it",
+        "A payment was already submitted using idempotency key K via {IDEMPOTENCY_HEADER}"
+      ],
+      "steps": [
+        "Send the identical POST /domestic-payments again with the same key K within {IDEMPOTENCY_WINDOW}"
+      ],
+      "expected_result": "No second payment is created, and the response is {EXPECTED_DUPLICATE_RESPONSE}",
+      "priority": "high",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-033",
+      "requirement_id": "REQ-012",
+      "title": "Same idempotency key reused with a different payload",
+      "type": "negative",
+      "preconditions": [
+        "A payment was already submitted using idempotency key K via {IDEMPOTENCY_HEADER}"
+      ],
+      "steps": [
+        "Send POST /domestic-payments with the same key K but a different payload within {IDEMPOTENCY_WINDOW}"
+      ],
+      "expected_result": "The request is rejected with {EXPECTED_ERROR_KEY_REUSE} and no additional payment is created",
+      "priority": "medium",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-034",
+      "requirement_id": "REQ-012",
+      "title": "Submit payment without an idempotency key",
+      "type": "negative",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments with {IDEMPOTENCY_HEADER} omitted"
+      ],
+      "expected_result": "{EXPECTED_BEHAVIOUR_MISSING_KEY}",
+      "priority": "medium",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-035",
+      "requirement_id": "REQ-013",
+      "title": "Submit payment with no access token",
+      "type": "security",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments with no access token"
+      ],
+      "expected_result": "The request is rejected with {EXPECTED_ERROR_UNAUTHENTICATED} and no payment resource is created",
+      "priority": "high",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-036",
+      "requirement_id": "REQ-013",
+      "title": "Retrieve a consent created by a different PISP",
+      "type": "security",
+      "preconditions": [
+        "A consent was created by PISP A",
+        "PISP B holds a valid token with payments scope"
+      ],
+      "steps": [
+        "PISP B sends GET /domestic-payment-consents/{ConsentId} for PISP A's consent"
+      ],
+      "expected_result": "{EXPECTED_BEHAVIOUR_CROSS_PISP_ACCESS}, and no consent data is returned to PISP B",
+      "priority": "high",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-037",
+      "requirement_id": "REQ-014",
+      "title": "Error responses use the standard error structure",
+      "type": "negative",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send any request that triggers a client error, e.g. POST /domestic-payment-consents with the amount omitted"
+      ],
+      "expected_result": "The response body follows the standard error structure and contains the fields {ERROR_STRUCTURE_FIELDS}",
+      "priority": "medium",
+      "basis": "verify"
+    },
+    {
+      "test_id": "GS-038",
+      "requirement_id": "REQ-014",
+      "title": "Invalid client input is reported as a client error, not a server error",
+      "type": "negative",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a malformed initiation"
+      ],
+      "expected_result": "The response status falls in the client-error class ({CLIENT_ERROR_CODES}), not the server-error class ({SERVER_ERROR_CODES})",
       "priority": "medium",
       "basis": "verify"
     }
