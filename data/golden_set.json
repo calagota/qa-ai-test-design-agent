@@ -72,7 +72,7 @@
       ],
       "expected_result": "The request is rejected with a client error that identifies the invalid or missing field, and no consent resource is created",
       "priority": "high",
-      "basis": "verify"
+      "basis": "seen"
     },
     {
       "test_id": "GS-007",
@@ -96,9 +96,9 @@
       "steps": [
         "Send GET /domestic-payment-consents/{ConsentId} using the non-existent ConsentId"
       ],
-      "expected_result": "The request is rejected with a client error, no consent data is returned, and no consent is created or changed",
+      "expected_result": "The request is rejected with a client error that indicates the non-existent ConsentId, no consent data is returned, and no consent is created or changed",
       "priority": "high",
-      "basis": "verify"
+      "basis": "seen"
     },
     {
       "test_id": "GS-009",
@@ -111,7 +111,7 @@
       ],
       "expected_result": "The request is rejected with a client error that identifies the invalid or missing field, and no consent resource is created",
       "priority": "high",
-      "basis": "verify"
+      "basis": "seen"
     },
     {
       "test_id": "GS-010",
@@ -200,9 +200,9 @@
       "steps": [
         "Send POST /domestic-payments referencing the consent"
       ],
-      "expected_result": "The request is rejected and no payment resource is created",
+      "expected_result": "The request is rejected with client error indicating that the authorisation is declined at the bank and no payment resource is created",
       "priority": "high",
-      "basis": "verify"
+      "basis": "seen"
     },
     {
       "test_id": "GS-016",
@@ -215,9 +215,9 @@
       "steps": [
         "Send GET /domestic-payments/{DomesticPaymentId} using the non-existent ID"
       ],
-      "expected_result": "The request is rejected with a client error and no payment data is returned",
+      "expected_result": "The request is rejected with a client error indicating the non-existent DomesticPaymentId and no payment data is returned",
       "priority": "medium",
-      "basis": "verify"
+      "basis": "seen"
     },
     {
       "test_id": "GS-017",
@@ -230,9 +230,9 @@
       "steps": [
         "Send POST /domestic-payments referencing the non-existent ConsentId"
       ],
-      "expected_result": "The request is rejected with a client error and no payment resource is created",
+      "expected_result": "The request is rejected with a client error indicating the non-existent ConsentId and no payment resource is created",
       "priority": "high",
-      "basis": "verify"
+      "basis": "seen"
     },
     {
       "test_id": "GS-018",
@@ -244,7 +244,7 @@
         "Maximum length confirmed from the official spec: 35 characters"
       ],
       "steps": [
-        "Send POST /domestic-payment-consents with a valid initiation where InstructionIdentification is exactly 35 characters characters"
+        "Send POST /domestic-payment-consents with a valid initiation where InstructionIdentification is exactly 35 characters"
       ],
       "expected_result": "The consent resource is created successfully",
       "priority": "medium",
@@ -262,21 +262,21 @@
       "steps": [
         "Send POST /domestic-payment-consents with a valid initiation where InstructionIdentification is 35 characters + 1 character"
       ],
-      "expected_result": "The request is rejected with a client error and no consent resource is created",
+      "expected_result": "The request is rejected with a client error indicating invalid length of InstructionIdentification and no consent resource is created",
       "priority": "medium",
       "basis": "seen"
     },
     {
       "test_id": "GS-020",
       "requirement_id": "REQ-003",
-      "title": "Payment Reference at its maximum length",
+      "title": "PaymentReference at its maximum length",
       "type": "boundary",
       "preconditions": [
         "PISP holds a valid client credentials token with payments scope",
         "Maximum length confirmed from the official spec: 35 characters"
       ],
       "steps": [
-        "Send POST /domestic-payment-consents with a valid initiation where Payment Reference is exactly 35 characters characters"
+        "Send POST /domestic-payment-consents with a valid initiation where PaymentReference is exactly 35 characters"
       ],
       "expected_result": "The consent resource is created successfully",
       "priority": "medium",
@@ -285,16 +285,16 @@
     {
       "test_id": "GS-021",
       "requirement_id": "REQ-003",
-      "title": "Payment Reference one character over its maximum length",
+      "title": "PaymentReference one character over its maximum length",
       "type": "boundary",
       "preconditions": [
         "PISP holds a valid client credentials token with payments scope",
         "Maximum length confirmed from the official spec: 35 characters"
       ],
       "steps": [
-        "Send POST /domestic-payment-consents with a valid initiation where Payment Reference is 35 characters +1 characters"
+        "Send POST /domestic-payment-consents with a valid initiation where PaymentReference is 35 characters + 1 character"
       ],
-      "expected_result": "The request is rejected with a client error and no consent resource is created",
+      "expected_result": "The request is rejected with a client error indicating invalid length of PaymentReference and no consent resource is created",
       "priority": "medium",
       "basis": "seen"
     },
@@ -308,9 +308,9 @@
         "Permitted decimal places confirmed from the official spec: 2 decimals"
       ],
       "steps": [
-        "Send POST /domestic-payment-consents with a valid initiation where the amount has 2 decimals +1 decimal places"
+        "Send POST /domestic-payment-consents with a valid initiation where the amount has 2 decimals +1 decimal place"
       ],
-      "expected_result": "The request is rejected with a client error and no consent resource is created",
+      "expected_result": "The request is rejected with a client error indicating invalid length of decimal places and no consent resource is created",
       "priority": "medium",
       "basis": "seen"
     },
@@ -325,7 +325,7 @@
       "steps": [
         "Send POST /domestic-payment-consents with a valid initiation where the amount is 0.00"
       ],
-      "expected_result": "The request is rejected with a client error, or accepted) and no consent resource is created",
+      "expected_result": "The request is rejected with a client error indicating invalid amount and no consent resource is created",
       "priority": "medium",
       "basis": "seen"
     },
@@ -387,7 +387,7 @@
       "steps": [
         "Send POST /domestic-payments referencing the consent, with an amount that differs from the one in the consent initiation"
       ],
-      "expected_result": "The request is rejected with client error and no payment resource is created",
+      "expected_result": "The request is rejected with client error indicating mismatch in amount and no payment resource is created",
       "priority": "high",
       "basis": "seen"
     },
@@ -402,7 +402,7 @@
       "steps": [
         "Send POST /domestic-payments referencing the consent, with a creditor account that differs from the one in the consent initiation"
       ],
-      "expected_result": "The request is rejected with client error and no payment resource is created",
+      "expected_result": "The request is rejected with client error indicating mismatch in creditor account and no payment resource is created",
       "priority": "high",
       "basis": "seen"
     },
@@ -479,7 +479,7 @@
       "steps": [
         "Send POST /domestic-payments with the same key K but a different payload within 24 hours"
       ],
-      "expected_result": "The request is rejected with client error and no additional payment is created",
+      "expected_result": "The request is rejected with client error indicating different payload using same idempotency key and no additional payment is created",
       "priority": "medium",
       "basis": "seen"
     },
@@ -494,7 +494,7 @@
       "steps": [
         "Send POST /domestic-payments with x-idempotency-key omitted"
       ],
-      "expected_result": "The request is rejected with client error and no payment is created",
+      "expected_result": "The request is rejected with client error indicating missing idempotency key and no payment is created",
       "priority": "medium",
       "basis": "seen"
     },
@@ -509,7 +509,7 @@
       "steps": [
         "Send POST /domestic-payments with no access token"
       ],
-      "expected_result": "The request is rejected with client error and no payment resource is created",
+      "expected_result": "The request is rejected with client error indicating no access token and no payment resource is created",
       "priority": "high",
       "basis": "seen"
     },
@@ -525,7 +525,7 @@
       "steps": [
         "PISP B sends GET /domestic-payment-consents/{ConsentId} for PISP A's consent"
       ],
-      "expected_result": "Request is rejected with client error and no consent data is returned to PISP B",
+      "expected_result": "Request is rejected with client error invalid consent for the PISP B and no consent data is returned to PISP B",
       "priority": "high",
       "basis": "seen"
     },
@@ -542,7 +542,7 @@
       ],
       "expected_result": "The response body follows the standard error structure and contains the fields ErrorId, ErrorField, ErrorDescription",
       "priority": "medium",
-      "basis": "verify"
+      "basis": "seen"
     },
     {
       "test_id": "GS-038",
