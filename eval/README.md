@@ -23,7 +23,7 @@ Results are written to `eval/results/` as a Markdown report and a JSON detail fi
 | Seen requirements flagged ambiguous | False-alarm proxy: well-defined requirements the model called ambiguous |
 | Flagged for human review | How often a person is asked to look |
 | Invented HTTP codes | Test cases containing status codes not in the requirements (pattern match) |
-| Duplicate rate | Near-identical cases within one requirement |
+| Near-duplicate cases | Cases whose title is a near-twin of an earlier case anywhere in the run (heuristic) |
 | Golden covered / partial (judge) | Golden cases whose test intent is covered, matched by intent not requirement ID |
 | Unsupported-detail rate (judge) | Generated cases that add specifics not in the requirements |
 | Tokens, latency | Cost and speed |

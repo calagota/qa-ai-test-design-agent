@@ -23,7 +23,6 @@ Optional: --price-in / --price-out (USD per million tokens, from the pricing pag
 to estimate cost. Set JUDGE_MODEL to use a different model as judge.
 """
 import argparse
-import difflib
 import json
 import os
 import re
@@ -43,7 +42,10 @@ JUDGE_MODEL = os.environ.get("JUDGE_MODEL", GEN_MODEL)
 
 PLACEHOLDER = re.compile(r"\{[A-Z][A-Z0-9_]*\}")
 HTTP_CODE = re.compile(r"\b(200|201|202|204|400|401|403|404|405|409|415|422|429|500|502|503|504)\b")
-DUPLICATE_THRESHOLD = 0.85
+DUPLICATE_THRESHOLD = 0.6  # share of matching content words in two titles
+GENERIC_WORDS = set("a an the is are be with without for of to and or by on in when that this it its as at from "
+                    "create creates created consent consents request requests rejected reject payment payments "
+                    "domestic submit submitted retrieve retrieval initiation returns returned no not valid".split())
 
 
 # ----------------------------------------------------------------------------- loading
@@ -72,6 +74,25 @@ def pct(n, d):
 
 
 # ----------------------------------------------------------------------------- deterministic
+def content_words(title):
+    return {w for w in re.findall(r"[a-z0-9]+", title.lower()) if w not in GENERIC_WORDS}
+
+
+def near_duplicates(generated):
+    """Cases whose title is a near-twin of an EARLIER case anywhere in the run, including
+    under a different requirement. Heuristic: it can flag cases that are legitimately
+    repeated per endpoint, so read the detail before acting on it."""
+    out = []
+    for i, c in enumerate(generated):
+        a = content_words(c["title"])
+        for p in generated[:i]:
+            b = content_words(p["title"])
+            if a and b and len(a & b) / len(a | b) >= DUPLICATE_THRESHOLD:
+                out.append({"id": c["id"], "similar_to": p["id"], "title": c["title"]})
+                break
+    return out
+
+
 def basic_metrics(run, golden, ambiguity, reqs):
     results = {r["requirement_id"]: r for r in run["results"]}
     generated = flatten_generated(run)
@@ -96,16 +117,7 @@ def basic_metrics(run, golden, ambiguity, reqs):
         if extra:
             invented.append({"id": c["id"], "codes": sorted(extra)})
 
-    dupes = 0
-    by_req = {}
-    for c in generated:
-        by_req.setdefault(c["requirement_id"], []).append(c)
-    for cases in by_req.values():
-        for i, c in enumerate(cases):
-            if any(difflib.SequenceMatcher(None, c["title"] + c["expected_result"],
-                                           p["title"] + p["expected_result"]).ratio() > DUPLICATE_THRESHOLD
-                   for p in cases[:i]):
-                dupes += 1
+    dupes = near_duplicates(generated)
 
     tin = sum(r["usage"]["input_tokens"] for r in run["results"])
     tout = sum(r["usage"]["output_tokens"] for r in run["results"])
@@ -130,8 +142,10 @@ def basic_metrics(run, golden, ambiguity, reqs):
         "cases_with_assumptions_pct": pct(sum(bool(c.get("assumptions")) for c in generated), len(generated)),
         "cases_with_invented_http_codes": len(invented),
         "invented_http_code_detail": invented,
-        "duplicate_cases": dupes,
-        "duplicate_rate_pct": pct(dupes, len(generated)),
+        "near_duplicate_cases": len(dupes),
+        "near_duplicate_rate_pct": pct(len(dupes), len(generated)),
+        "near_duplicate_detail": dupes,
+        "max_cases_for_one_requirement": max((len(r["test_cases"]) for r in run["results"]), default=0),
         "input_tokens": tin,
         "output_tokens": tout,
         "total_latency_seconds": round(lat, 1),
@@ -276,7 +290,8 @@ ROWS = [
     ("Flagged for human review %", "flagged_for_review_pct"),
     ("Cases carrying an assumption %", "cases_with_assumptions_pct"),
     ("Cases with invented HTTP codes", "cases_with_invented_http_codes"),
-    ("Duplicate rate %", "duplicate_rate_pct"),
+    ("Near-duplicate cases across the run %", "near_duplicate_rate_pct"),
+    ("Max cases for one requirement", "max_cases_for_one_requirement"),
     ("Input / output tokens", None), ("Avg latency per requirement (s)", "avg_latency_seconds"),
     ("Output tokens per test case", "output_tokens_per_test_case"),
 ]
@@ -321,6 +336,7 @@ def make_report(items, golden, price_in, price_out):
               f"- {len(unresolved)} golden cases still contain placeholders and are not scored: {', '.join(unresolved) or 'none'}.",
               "- Requirement-level coverage counts a requirement as covered if at least one test case was generated for it.",
               "- Invented-HTTP-code check is a simple pattern match, not proof of absence.",
+              "- Near-duplicate check compares the content words of titles across the whole run, including across requirements. It can flag cases that are legitimately repeated per endpoint, so read near_duplicate_detail in the JSON.",
               "- Reviewer edit rate is a manual metric: sample generated cases and record how many needed changes."]
     for i in items:
         if i["basic"]["requirements_without_cases"]:
