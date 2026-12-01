@@ -40,7 +40,7 @@ MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
 MAX_TOKENS = 8000  # headroom: the model may think before it calls the tool
 # Strict tool use makes the tool input match the schema. Set STRICT_TOOLS=0 to turn it off.
 STRICT = os.environ.get("STRICT_TOOLS", "1") != "0"
-DEFAULT_PROMPT_VERSION = "v1.3"
+DEFAULT_PROMPT_VERSION = "v1.4"
 
 PROMPT_V1_1 = """You are a senior QA test designer for banking APIs.
 
@@ -142,13 +142,63 @@ Requirements for this API slice:
 {context}"""
 
 
-PROMPT_VERSIONS = ("v1.1", "v1.2", "v1.3")
+# v1.4: v1.3 fixed duplicates but (a) wrote cases for vague requirements (SYN-002, SYN-003) and
+# (b) lost the "no token / expired token" tests: REQ-013 deferred them to REQ-011, which did
+# not write them. v1.4 separates two kinds of ambiguity, makes a requirement that states a
+# rejection rule own that rule's tests, and enforces the "vague = no cases" rule in code.
+PROMPT_V1_4 = """You are a senior QA test designer for banking APIs.
+
+You design test cases for ONE target requirement. The full list of requirements for this
+API slice is given at the end as context. Treat everything stated in ANY requirement in
+that list as a known fact about the system. Do not report information as missing if the
+list already states it.
+
+Rules:
+1. Use only facts stated in the requirement list. Do NOT invent field names, length
+   limits, status values, error codes, HTTP status codes, thresholds, or timings.
+2. Write expected results at the level the list supports, for example "the request is
+   rejected and no payment is created". Vague but observable is acceptable; invented
+   precision is not.
+3. Classify the target requirement with ambiguity_kind:
+   - "vague": no observable pass/fail result can be written because its terms are
+     undefined (for example "quickly", "large", "appropriately"). Set is_ambiguous to true,
+     write NO test cases, and do not invent an interpretation to be able to test it.
+   - "incomplete": the core behaviour is observable but details must be confirmed (for
+     example exact limits, status values or error codes). Set is_ambiguous to true. Write
+     the cases that do not depend on the unknown details (for example "a value over the
+     maximum length is rejected" needs no number) and list the unknowns in
+     missing_information.
+   - "none": otherwise. Set is_ambiguous to false.
+   Missing technical detail such as exact payload fields or HTTP codes does NOT by itself
+   make a requirement vague or incomplete.
+4. Every requirement that is not "vague" must get at least one test case.
+5. Every behaviour has ONE owner requirement. Before writing a case, check the list: if
+   another requirement states the behaviour you are about to test (for example TLS, currency
+   rules, authorisation of a consent), leave that case to the other requirement.
+   A requirement that itself states a rejection or error rule OWNS the tests for that rule,
+   even when another requirement mentions the mechanism it relies on (for example a token).
+   Leave a case to another requirement only if that requirement states the same rule.
+6. Write at most 4 test cases, each testing a different condition. Prefer a few precise
+   cases over many padded ones. Do not write two cases that differ only in wording or in
+   which endpoint they call.
+7. Preconditions describe state before the test, not outcomes. Expected results must be
+   observable.
+8. Set confidence to low only if your result depends on unverified guesses.
+9. Use the assumptions field only for an assumption that changes what the test checks;
+   otherwise null.
+You must call the submit_test_design tool exactly once and write nothing else.
+
+Requirements for this API slice:
+{context}"""
+
+
+PROMPT_VERSIONS = ("v1.1", "v1.2", "v1.3", "v1.4")
 
 
 def get_system_prompt(version, all_reqs):
     if version == "v1.1":
         return PROMPT_V1_1
-    template = PROMPT_V1_3 if version == "v1.3" else PROMPT_V1_2
+    template = {"v1.2": PROMPT_V1_2, "v1.3": PROMPT_V1_3, "v1.4": PROMPT_V1_4}[version]
     context = "\n".join(f"- {r['id']} [{r['status']}]: {r['text']}"
                         for r in all_reqs if r["id"].startswith("REQ"))
     return template.replace("{context}", context)
@@ -251,7 +301,39 @@ def needs_review(req, design, version):
     return reasons
 
 
-def call_claude(client, req, system_prompt, retries=2):
+def get_tool(version):
+    """v1.4 adds ambiguity_kind to the tool schema; older versions keep the original schema
+    so their runs stay reproducible."""
+    if version != "v1.4":
+        return TOOL
+    import copy
+    tool = copy.deepcopy(TOOL)
+    a = tool["input_schema"]["properties"]["assessment"]
+    a["properties"]["ambiguity_kind"] = {"type": "string", "enum": ["none", "incomplete", "vague"]}
+    a["required"].append("ambiguity_kind")
+    return tool
+
+
+def enforce_rules(design, version):
+    """Code-level enforcement of rules the prompt only asks for (v1.4).
+
+    A requirement classified "vague" must have no test cases. If the model wrote some anyway
+    they are moved to discarded_test_cases (kept for audit) instead of being trusted.
+    Returns (design, notes)."""
+    notes = []
+    if version == "v1.4":
+        a = design["assessment"]
+        if a.get("ambiguity_kind") == "vague" and design["test_cases"]:
+            design["discarded_test_cases"] = design["test_cases"]
+            design["test_cases"] = []
+            notes.append(f"guard discarded {len(design['discarded_test_cases'])} test case(s) written for a vague requirement")
+        if a.get("ambiguity_kind") in ("vague", "incomplete") and not a["is_ambiguous"]:
+            a["is_ambiguous"] = True
+            notes.append("guard set is_ambiguous to true to match ambiguity_kind")
+    return design, notes
+
+
+def call_claude(client, req, system_prompt, tool_def=None, retries=2):
     """Returns (design, usage, latency_seconds, error).
 
     Forced tool_choice is not supported by Claude Sonnet 5.5, so we send "auto"
@@ -262,7 +344,8 @@ def call_claude(client, req, system_prompt, retries=2):
     last_error = None
     for _ in range(retries + 1):
         start = time.time()
-        tool = {**TOOL, "strict": True} if STRICT else TOOL
+        base_tool = tool_def or TOOL
+        tool = {**base_tool, "strict": True} if STRICT else base_tool
         try:
             resp = client.messages.create(
                 model=MODEL,
@@ -336,17 +419,19 @@ def main():
     results, errors = [], []
     for r in reqs:
         print(f"Generating for {r['id']}...", flush=True)
-        design, usage, latency, error = call_claude(client, r, system_prompt)
+        design, usage, latency, error = call_claude(client, r, system_prompt, get_tool(version))
         if error:
             # Orchestration safeguard: a failed call is never silently dropped.
             errors.append({"requirement_id": r["id"], "error": error, "needs_human_review": True})
             continue
-        reasons = needs_review(r, design, version)
+        design, guard_notes = enforce_rules(design, version)
+        reasons = needs_review(r, design, version) + guard_notes
         results.append({
             "requirement_id": r["id"],
             "requirement_status": r["status"],
             "assessment": design["assessment"],
             "test_cases": design["test_cases"],
+            "discarded_test_cases": design.get("discarded_test_cases", []),
             "needs_human_review": bool(reasons),
             "review_reasons": reasons,
             "usage": usage,
