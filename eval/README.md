@@ -19,7 +19,7 @@ Results are written to `eval/results/` as a Markdown report and a JSON detail fi
 | Metric | Meaning |
 |---|---|
 | Requirement coverage | Share of requirements with at least one generated test case |
-| Synthetic probes flagged | Vague SYN requirements flagged without inventing test cases |
+| Synthetic probes detected / flagged with no invented cases | Vague SYN requirements called ambiguous, and whether the model also wrote test cases for them anyway |
 | Seen requirements flagged ambiguous | False-alarm proxy: well-defined requirements the model called ambiguous |
 | Flagged for human review | How often a person is asked to look |
 | Invented HTTP codes | Test cases containing status codes not in the requirements (pattern match) |

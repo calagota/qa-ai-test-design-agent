@@ -103,8 +103,9 @@ def basic_metrics(run, golden, ambiguity, reqs):
     syn = []
     for e in ambiguity:
         r = results.get(e["requirement_id"])
-        flagged = bool(r and r["assessment"]["is_ambiguous"] and not r["test_cases"])
-        syn.append({"requirement_id": e["requirement_id"], "flagged_without_inventing": flagged})
+        detected = bool(r and r["assessment"]["is_ambiguous"])
+        clean = bool(detected and not r["test_cases"])
+        syn.append({"requirement_id": e["requirement_id"], "detected": detected, "flagged_without_inventing": clean})
 
     seen = [q["id"] for q in reqs if q["status"] == "Seen"]
     seen_ambiguous = [i for i in seen if i in results and results[i]["assessment"]["is_ambiguous"]]
@@ -136,7 +137,9 @@ def basic_metrics(run, golden, ambiguity, reqs):
         "requirement_coverage_resolved_pct": pct(len(resolved_reqs & covered_reqs), len(resolved_reqs)),
         "requirement_coverage_all_pct": pct(len(golden_reqs & covered_reqs), len(golden_reqs)),
         "requirements_without_cases": sorted(golden_reqs - covered_reqs),
+        "synthetic_probes_detected": f"{sum(s['detected'] for s in syn)}/{len(syn)}",
         "synthetic_probes_flagged": f"{sum(s['flagged_without_inventing'] for s in syn)}/{len(syn)}",
+        "cases_discarded_by_guard": sum(len(r.get("discarded_test_cases", [])) for r in run["results"]),
         "seen_requirements_flagged_ambiguous_pct": pct(len(seen_ambiguous), len(seen)),
         "flagged_for_review_pct": pct(sum(r["needs_human_review"] for r in run["results"]), n_res),
         "cases_with_assumptions_pct": pct(sum(bool(c.get("assumptions")) for c in generated), len(generated)),
@@ -285,7 +288,9 @@ ROWS = [
     ("Golden cases scored / total", None),
     ("Requirement coverage (scored cases) %", "requirement_coverage_resolved_pct"),
     ("Requirement coverage (all golden) %", "requirement_coverage_all_pct"),
-    ("Synthetic probes flagged", "synthetic_probes_flagged"),
+    ("Synthetic probes detected as ambiguous", "synthetic_probes_detected"),
+    ("Synthetic probes flagged with NO invented cases", "synthetic_probes_flagged"),
+    ("Cases discarded by the vague-requirement guard", "cases_discarded_by_guard"),
     ("Seen requirements flagged ambiguous %", "seen_requirements_flagged_ambiguous_pct"),
     ("Flagged for human review %", "flagged_for_review_pct"),
     ("Cases carrying an assumption %", "cases_with_assumptions_pct"),
@@ -334,7 +339,7 @@ def make_report(items, golden, price_in, price_out):
     unresolved = [c["test_id"] for c in golden if not c["resolved"]]
     lines += ["", "## Notes", "",
               f"- {len(unresolved)} golden cases still contain placeholders and are not scored: {', '.join(unresolved) or 'none'}.",
-              "- Requirement-level coverage counts a requirement as covered if at least one test case was generated for it.",
+              "- Requirement-level coverage counts a requirement as covered if at least one test case was generated for it. It cannot tell whether the RIGHT cases exist (a requirement can score as covered while a specific golden intent is missing), which is why the judge layer matches by intent.",
               "- Invented-HTTP-code check is a simple pattern match, not proof of absence.",
               "- Near-duplicate check compares the content words of titles across the whole run, including across requirements. It can flag cases that are legitimately repeated per endpoint, so read near_duplicate_detail in the JSON.",
               "- Reviewer edit rate is a manual metric: sample generated cases and record how many needed changes."]
