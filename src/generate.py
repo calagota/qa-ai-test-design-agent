@@ -6,8 +6,10 @@ to design test cases for each one, and writes a run file to eval/runs/.
 
 Design choices (see docs/ for rationale):
 - One API call per requirement, so every output is traceable to one requirement.
-- Tool use with a JSON schema and a forced tool_choice, so the output is always
-  structured and never free text.
+- Tool use with a strict JSON schema, so the output is always structured. Claude
+  Sonnet 5.5 rejects a forced tool_choice (HTTP 400), so tool_choice is "auto", the
+  prompt requires the tool call, and the code validates and retries if no tool call
+  comes back.
 - Nullable / optional fields, so the model can say "this is missing" instead of
   inventing a value.
 - Rule-based human-review routing: ambiguous, low-confidence, or unverified
@@ -34,8 +36,10 @@ RUNS_DIR = ROOT / "eval" / "runs"
 
 # Override with the CLAUDE_MODEL environment variable to compare models in v0.5.
 MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
-MAX_TOKENS = 2000
-PROMPT_VERSION = "v1"
+MAX_TOKENS = 8000  # headroom: the model may think before it calls the tool
+# Strict tool use makes the tool input match the schema. Set STRICT_TOOLS=0 to turn it off.
+STRICT = os.environ.get("STRICT_TOOLS", "1") != "0"
+PROMPT_VERSION = "v1.1"
 
 SYSTEM_PROMPT = """You are a senior QA test designer for banking APIs.
 
@@ -57,17 +61,19 @@ Rules:
    must be observable.
 6. Set confidence to low if you had to assume anything.
 7. Put any assumption you made in that test case's assumptions field; otherwise null.
-Always respond by calling the submit_test_design tool."""
+You must call the submit_test_design tool exactly once and write nothing else."""
 
 TOOL = {
     "name": "submit_test_design",
     "description": "Submit the requirement assessment and the designed test cases.",
     "input_schema": {
         "type": "object",
+        "additionalProperties": False,
         "properties": {
             "requirement_id": {"type": "string"},
             "assessment": {
                 "type": "object",
+                "additionalProperties": False,
                 "properties": {
                     "is_ambiguous": {"type": "boolean"},
                     "ambiguity_issue": {"type": ["string", "null"]},
@@ -80,6 +86,7 @@ TOOL = {
                 "type": "array",
                 "items": {
                     "type": "object",
+                    "additionalProperties": False,
                     "properties": {
                         "title": {"type": "string"},
                         "type": {
@@ -146,22 +153,33 @@ def needs_review(req, design):
     return reasons
 
 
-def call_claude(client, req, retries=1):
-    """Returns (design, usage, latency_seconds, error)."""
+def call_claude(client, req, retries=2):
+    """Returns (design, usage, latency_seconds, error).
+
+    Forced tool_choice is not supported by Claude Sonnet 5.5, so we send "auto"
+    and validate the result: if the model answers without calling the tool, or the
+    output is truncated, we retry and finally report an error for human review.
+    """
+    global STRICT
     last_error = None
     for _ in range(retries + 1):
         start = time.time()
+        tool = {**TOOL, "strict": True} if STRICT else TOOL
         try:
             resp = client.messages.create(
                 model=MODEL,
                 max_tokens=MAX_TOKENS,
                 system=SYSTEM_PROMPT,
-                tools=[TOOL],
-                tool_choice={"type": "tool", "name": TOOL["name"]},
+                tools=[tool],
+                tool_choice={"type": "auto"},
                 messages=[{"role": "user", "content": build_user_message(req)}],
             )
         except Exception as exc:  # network / API error
-            last_error = f"API error: {exc}"
+            msg = str(exc)
+            if STRICT and ("strict" in msg.lower() or "schema" in msg.lower()):
+                STRICT = False  # fall back to a non-strict schema once, and note it
+                print("  Strict tool schema was rejected; retrying without strict mode.", flush=True)
+            last_error = f"API error: {msg}"
             continue
         latency = round(time.time() - start, 2)
         usage = {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens}
@@ -172,7 +190,11 @@ def call_claude(client, req, retries=1):
         if block is None:
             last_error = f"no tool call returned (stop_reason={resp.stop_reason})"
             continue
-        return block.input, usage, latency, None
+        design = block.input
+        if not isinstance(design, dict) or "assessment" not in design or "test_cases" not in design:
+            last_error = "tool call did not match the expected structure"
+            continue
+        return design, usage, latency, None
     return None, None, None, last_error
 
 
@@ -232,6 +254,7 @@ def main():
             "timestamp_utc": stamp,
             "model": MODEL,
             "prompt_version": PROMPT_VERSION,
+            "strict_tool_schema": STRICT,
             "spec_file": str(Path(args.spec).name),
             "requirements_attempted": len(reqs),
         },
