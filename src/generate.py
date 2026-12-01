@@ -20,6 +20,7 @@ Usage:
     python src/generate.py --dry-run          # no API call; checks parsing + prompt
     python src/generate.py                    # all requirements
     python src/generate.py --only REQ-001 SYN-001
+    python src/generate.py --prompt-version v1.1   # re-run the baseline prompt
 """
 import argparse
 import json
@@ -39,9 +40,9 @@ MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
 MAX_TOKENS = 8000  # headroom: the model may think before it calls the tool
 # Strict tool use makes the tool input match the schema. Set STRICT_TOOLS=0 to turn it off.
 STRICT = os.environ.get("STRICT_TOOLS", "1") != "0"
-PROMPT_VERSION = "v1.1"
+DEFAULT_PROMPT_VERSION = "v1.2"
 
-SYSTEM_PROMPT = """You are a senior QA test designer for banking APIs.
+PROMPT_V1_1 = """You are a senior QA test designer for banking APIs.
 
 You receive ONE requirement at a time. Design test cases for it.
 
@@ -62,6 +63,51 @@ Rules:
 6. Set confidence to low if you had to assume anything.
 7. Put any assumption you made in that test case's assumptions field; otherwise null.
 You must call the submit_test_design tool exactly once and write nothing else."""
+
+# v1.2: the model sees the whole requirement list as shared context, with a calibrated
+# definition of "ambiguous". Changed after the v1.1 baseline flagged 18/18 requirements.
+PROMPT_V1_2 = """You are a senior QA test designer for banking APIs.
+
+You design test cases for ONE target requirement. The full list of requirements for this
+API slice is given at the end as context. Treat everything stated in ANY requirement in
+that list as a known fact about the system. Do not report information as missing if the
+list already states it.
+
+Rules:
+1. Use only facts stated in the requirement list. Do NOT invent field names, length
+   limits, status values, error codes, HTTP status codes, thresholds, or timings.
+2. Write expected results at the level the list supports, for example "the request is
+   rejected and no payment is created". Vague but observable is acceptable; invented
+   precision is not.
+3. Set is_ambiguous to true ONLY when you cannot write any observable pass/fail result
+   for the target requirement (for example it uses undefined terms such as "quickly" or
+   "large" with no measurable meaning), or when the requirement itself says that details
+   must be confirmed. Missing technical detail such as exact payload fields or HTTP
+   codes does NOT by itself make a requirement ambiguous.
+4. If is_ambiguous is false, write at least one test case.
+5. List in missing_information only items that would change a test's expected result.
+6. Test the TARGET requirement. Cover positive, negative, boundary, security, or status
+   cases only where it supports them. Prefer a few precise cases over many padded ones.
+7. Preconditions describe state before the test, not outcomes. Expected results must be
+   observable.
+8. Set confidence to low only if your result depends on unverified guesses.
+9. Use the assumptions field only for an assumption that changes what the test checks;
+   otherwise null.
+You must call the submit_test_design tool exactly once and write nothing else.
+
+Requirements for this API slice:
+{context}"""
+
+PROMPT_VERSIONS = ("v1.1", "v1.2")
+
+
+def get_system_prompt(version, all_reqs):
+    if version == "v1.1":
+        return PROMPT_V1_1
+    context = "\n".join(f"- {r['id']} [{r['status']}]: {r['text']}"
+                        for r in all_reqs if r["id"].startswith("REQ"))
+    return PROMPT_V1_2.replace("{context}", context)
+
 
 TOOL = {
     "name": "submit_test_design",
@@ -136,24 +182,31 @@ def build_user_message(req):
     return f"Requirement ID: {req['id']}\nRequirement: {req['text']}"
 
 
-def needs_review(req, design):
-    """Rule-based routing: decided in code, not left to the model."""
+def needs_review(req, design, version):
+    """Rule-based routing: decided in code, not left to the model.
+
+    v1.1 routed on every signal and flagged 18/18 requirements, which tells a reviewer
+    nothing. v1.2 routes only on signals that mean a person must look: ambiguity,
+    low confidence, or a source requirement not yet verified. Assumptions and missing
+    information are still recorded in the run file for the evaluation.
+    """
     reasons = []
     a = design["assessment"]
     if a["is_ambiguous"]:
         reasons.append("model flagged requirement as ambiguous")
     if a["confidence"] == "low":
         reasons.append("low confidence")
-    if a["missing_information"]:
-        reasons.append("missing information listed")
     if req["status"] == "Verify":
         reasons.append("source requirement not yet verified against the official spec")
-    if any(tc.get("assumptions") for tc in design["test_cases"]):
-        reasons.append("test case contains assumptions")
+    if version == "v1.1":
+        if a["missing_information"]:
+            reasons.append("missing information listed")
+        if any(tc.get("assumptions") for tc in design["test_cases"]):
+            reasons.append("test case contains assumptions")
     return reasons
 
 
-def call_claude(client, req, retries=2):
+def call_claude(client, req, system_prompt, retries=2):
     """Returns (design, usage, latency_seconds, error).
 
     Forced tool_choice is not supported by Claude Sonnet 5.5, so we send "auto"
@@ -169,7 +222,7 @@ def call_claude(client, req, retries=2):
             resp = client.messages.create(
                 model=MODEL,
                 max_tokens=MAX_TOKENS,
-                system=SYSTEM_PROMPT,
+                system=system_prompt,
                 tools=[tool],
                 tool_choice={"type": "auto"},
                 messages=[{"role": "user", "content": build_user_message(req)}],
@@ -202,17 +255,26 @@ def main():
     parser = argparse.ArgumentParser(description="Generate test cases from requirements.")
     parser.add_argument("--dry-run", action="store_true", help="Parse and show prompts; no API call.")
     parser.add_argument("--only", nargs="*", help="Limit to these requirement IDs.")
+    parser.add_argument("--prompt-version", choices=PROMPT_VERSIONS, default=DEFAULT_PROMPT_VERSION,
+                        help="Prompt version to use (default: %(default)s).")
+    parser.add_argument("--show-prompt", action="store_true", help="Print the full system prompt and exit.")
     parser.add_argument("--spec", default=str(SPEC_PATH), help="Path to the requirements file.")
     args = parser.parse_args()
 
-    reqs = load_requirements(Path(args.spec))
+    all_reqs = load_requirements(Path(args.spec))
+    reqs = all_reqs
+    version = args.prompt_version
+    system_prompt = get_system_prompt(version, all_reqs)
+    if args.show_prompt:
+        print(system_prompt)
+        return
     if args.only:
         reqs = [r for r in reqs if r["id"] in args.only]
     if not reqs:
         sys.exit("No requirements found. Check the spec path and --only values.")
 
     if args.dry_run:
-        print(f"Parsed {len(reqs)} requirements. Model: {MODEL}. Prompt version: {PROMPT_VERSION}\n")
+        print(f"Parsed {len(reqs)} requirements. Model: {MODEL}. Prompt version: {version}\n")
         for r in reqs:
             print(f"- {r['id']} [{r['status']}] {r['text'][:90]}")
         print("\nExample user message:\n" + build_user_message(reqs[0]))
@@ -229,12 +291,12 @@ def main():
     results, errors = [], []
     for r in reqs:
         print(f"Generating for {r['id']}...", flush=True)
-        design, usage, latency, error = call_claude(client, r)
+        design, usage, latency, error = call_claude(client, r, system_prompt)
         if error:
             # Orchestration safeguard: a failed call is never silently dropped.
             errors.append({"requirement_id": r["id"], "error": error, "needs_human_review": True})
             continue
-        reasons = needs_review(r, design)
+        reasons = needs_review(r, design, version)
         results.append({
             "requirement_id": r["id"],
             "requirement_status": r["status"],
@@ -253,7 +315,7 @@ def main():
         "run_metadata": {
             "timestamp_utc": stamp,
             "model": MODEL,
-            "prompt_version": PROMPT_VERSION,
+            "prompt_version": version,
             "strict_tool_schema": STRICT,
             "spec_file": str(Path(args.spec).name),
             "requirements_attempted": len(reqs),
