@@ -128,7 +128,8 @@ Remaining partial matches fall into a few groups: boundary cases that say "rejec
 - Two golden cases are unresolved, and the amount-precision rule comes from the ISO 20022 type and should be confirmed against the v3.1.10 schema.
 - One domain slice and one model. The results may not transfer.
 - The near-duplicate and invented-HTTP-code checks are heuristics.
-- [CONFIRM AND EDIT: describe how the golden set was built, for example which cases you wrote yourself and which were drafted with Claude and then reviewed and edited by you.]
+- The golden set was drafted with claude. I reviewed and provided feedback so that claude can further refine it.
+
 
 ## 8. What I would do next
 
