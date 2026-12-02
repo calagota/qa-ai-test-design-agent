@@ -261,10 +261,10 @@
       "steps": [
         "Send POST /domestic-payments referencing the non-existent ConsentId"
       ],
-      "expected_result": "The request is rejected with a client error and no payment resource is created",
+      "expected_result": "{UNKNOWN_CONSENT_OUTCOME}",
       "priority": "high",
       "basis": "seen",
-      "review_note": "Behaviour for an unknown ConsentId inside the POST /domestic-payments body is not stated on the pages read. Confirm before adding detail."
+      "review_note": "Unresolved: the behaviour for an unknown ConsentId inside the POST /domestic-payments body is not stated on the pages read. Replace the placeholder once confirmed; until then the case is not scored."
     },
     {
       "test_id": "GS-018",
@@ -463,7 +463,7 @@
     {
       "test_id": "GS-030",
       "requirement_id": "REQ-010",
-      "title": "Payment status progresses to a successful final status",
+      "title": "Payment status stays within the defined statuses and reaches a final status",
       "type": "status",
       "preconditions": [
         "A payment has been submitted with status Pending",
@@ -472,10 +472,10 @@
       "steps": [
         "Poll GET /domestic-payments/{DomesticPaymentId} until the status stops changing, up to 60 seconds"
       ],
-      "expected_result": "The status only moves forward through the lifecycle (Pending, then AcceptedSettlementInProcess, then AcceptedSettlementCompleted, then AcceptedWithoutPosting or AcceptedCreditSettlementCompleted), may skip intermediate statuses, and ends in AcceptedWithoutPosting or AcceptedCreditSettlementCompleted",
+      "expected_result": "Every status returned is one of the six defined values, intermediate statuses may be skipped, no fixed order of transitions is asserted, and the payment ends in AcceptedWithoutPosting or AcceptedCreditSettlementCompleted within the polling window",
       "priority": "high",
       "basis": "seen",
-      "review_note": "Lifecycle from the Customer Experience Guidelines payment-status appendix (uses 'should'). The 60-second poll limit is a test setting, not a spec value. The spec says AcceptedSettlementCompleted must not be treated as settlement on the creditor's account."
+      "review_note": "Softened on 2026-12-02: the lifecycle order comes from guidance that uses \"should\" and REQ-010 says it is not a strict state machine, so the case no longer asserts forward-only order. The final-status check relies on REQ-024 (Seen). The 60-second poll limit is a test setting, not a spec value."
     },
     {
       "test_id": "GS-031",
