@@ -1,0 +1,392 @@
+[
+  {
+    "file": "run_20261202T092842Z.json",
+    "requirements_source": "snapshot saved in the run file",
+    "basic": {
+      "prompt_version": "v1.4",
+      "model": "claude-sonnet-5-5",
+      "requirements_attempted": 27,
+      "api_errors": 0,
+      "generated_test_cases": 82,
+      "golden_cases_total": 46,
+      "golden_cases_resolved": 44,
+      "golden_cases_unresolved": 2,
+      "requirement_coverage_resolved_pct": 100.0,
+      "requirement_coverage_all_pct": 100.0,
+      "requirements_without_cases": [],
+      "synthetic_probes_detected": "3/3",
+      "synthetic_probes_flagged": "3/3",
+      "cases_discarded_by_guard": 0,
+      "seen_requirements_flagged_ambiguous_pct": 13.0,
+      "flagged_for_review_pct": 25.9,
+      "cases_with_assumptions_pct": 22.0,
+      "cases_with_invented_http_codes": 0,
+      "invented_http_code_detail": [],
+      "near_duplicate_cases": 14,
+      "near_duplicate_rate_pct": 17.1,
+      "near_duplicate_detail": [
+        {
+          "id": "REQ-006#3",
+          "similar_to": "REQ-006#2",
+          "title": "Funds confirmation for a Consumed consent is rejected with InvalidConsentStatus"
+        },
+        {
+          "id": "REQ-008#3",
+          "similar_to": "REQ-008#2",
+          "title": "Payment with modified Risk is rejected with 400"
+        },
+        {
+          "id": "REQ-012#2",
+          "similar_to": "REQ-012#1",
+          "title": "Repeat payment creation with same key and same body returns existing payment"
+        },
+        {
+          "id": "REQ-012#4",
+          "similar_to": "REQ-012#3",
+          "title": "Reused key with a changed body does not modify the existing payment"
+        },
+        {
+          "id": "REQ-013#2",
+          "similar_to": "REQ-013#1",
+          "title": "Invalid access token is rejected with 401 and no consent created"
+        },
+        {
+          "id": "REQ-019#2",
+          "similar_to": "REQ-019#1",
+          "title": "Create payment without x-idempotency-key is rejected"
+        },
+        {
+          "id": "REQ-020#3",
+          "similar_to": "REQ-020#1",
+          "title": "Payment creation accepted with x-idempotency-key of exactly 40 characters"
+        },
+        {
+          "id": "REQ-020#4",
+          "similar_to": "REQ-020#1",
+          "title": "Payment creation rejected with x-idempotency-key longer than 40 characters"
+        },
+        {
+          "id": "REQ-021#2",
+          "similar_to": "REQ-021#1",
+          "title": "TPP B cannot retrieve a consent created by TPP A"
+        },
+        {
+          "id": "REQ-022#1",
+          "similar_to": "REQ-013#1",
+          "title": "POST /domestic-payments without access token is rejected with 401"
+        },
+        {
+          "id": "REQ-022#2",
+          "similar_to": "REQ-013#2",
+          "title": "POST /domestic-payments with invalid access token is rejected with 401"
+        },
+        {
+          "id": "REQ-022#3",
+          "similar_to": "REQ-013#3",
+          "title": "POST /domestic-payments with expired access token returns 401 without error body"
+        },
+        {
+          "id": "REQ-022#4",
+          "similar_to": "REQ-013#4",
+          "title": "POST /domestic-payments with token lacking payments scope is rejected with 403"
+        },
+        {
+          "id": "REQ-024#3",
+          "similar_to": "REQ-024#2",
+          "title": "AcceptedCreditSettlementCompleted payment status stays final"
+        }
+      ],
+      "max_cases_for_one_requirement": 4,
+      "input_tokens": 128651,
+      "output_tokens": 26087,
+      "total_latency_seconds": 190.8,
+      "avg_latency_seconds": 7.1,
+      "output_tokens_per_test_case": 318.1
+    },
+    "judge": {
+      "judge_model": "claude-opus-5-0",
+      "golden_cases_judged": 0,
+      "golden_covered_pct": null,
+      "golden_covered_or_partial_pct": null,
+      "golden_not_covered": [],
+      "generated_cases_judged": 0,
+      "unsupported_detail_rate_pct": null,
+      "unsupported_cases": [],
+      "judge_errors": [
+        {
+          "golden": "GS-001",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgXZ4tL96ep4hKbLgrj'}"
+        },
+        {
+          "golden": "GS-002",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgXcrLs91uzi9W5ixR2'}"
+        },
+        {
+          "golden": "GS-003",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgXguRDtZ5WDj6Ckeg3'}"
+        },
+        {
+          "golden": "GS-004",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgXkXDSDRMBMrH3PBq6'}"
+        },
+        {
+          "golden": "GS-005",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgXp9VbSW6jjmPf85jz'}"
+        },
+        {
+          "golden": "GS-006",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgXsqzgJcbP8ZKaq6kF'}"
+        },
+        {
+          "golden": "GS-007",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgXwo85zi5PKqQBXsLo'}"
+        },
+        {
+          "golden": "GS-008",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgY1pUKCiSjhHz7V6bP'}"
+        },
+        {
+          "golden": "GS-009",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgY5UEJ2vmitvQv7yH8'}"
+        },
+        {
+          "golden": "GS-010",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYABFWFXiRibtvJqSu'}"
+        },
+        {
+          "golden": "GS-011",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYE7PqqxsgDqsFuABS'}"
+        },
+        {
+          "golden": "GS-012",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYHivr89Vreor5UWum'}"
+        },
+        {
+          "golden": "GS-013",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYMnzn4B6o95buXnVn'}"
+        },
+        {
+          "golden": "GS-014",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYRp6YZFFQ8mtJX2Qa'}"
+        },
+        {
+          "golden": "GS-015",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYVRtUZoZEK8CLgheY'}"
+        },
+        {
+          "golden": "GS-016",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYZELefV2dLHbZgGHC'}"
+        },
+        {
+          "golden": "GS-018",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYdckuiRVkRHtZz1KE'}"
+        },
+        {
+          "golden": "GS-019",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYhJ2CXagbTBNWcWR4'}"
+        },
+        {
+          "golden": "GS-020",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYn5FW6P7FnYAi6Ddc'}"
+        },
+        {
+          "golden": "GS-021",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYqshaEPWxVucNsqiZ'}"
+        },
+        {
+          "golden": "GS-022",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYuWUeD3kCbnQK7m1d'}"
+        },
+        {
+          "golden": "GS-024",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgYyTc8adHTZ3KcwoBn'}"
+        },
+        {
+          "golden": "GS-025",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZ3QjxiEmuPhJ8HeG4'}"
+        },
+        {
+          "golden": "GS-026",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZ7Ai7sUTk7fWoSUhX'}"
+        },
+        {
+          "golden": "GS-027",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZBBp3nFhnCctA1ZZr'}"
+        },
+        {
+          "golden": "GS-028",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZF3yG8DBDgszDqYyi'}"
+        },
+        {
+          "golden": "GS-029",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZJwt92QmBdxSjAvTe'}"
+        },
+        {
+          "golden": "GS-030",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZNxis6BM593KJA6s2'}"
+        },
+        {
+          "golden": "GS-031",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZT2Z57SSKfCj5fX1M'}"
+        },
+        {
+          "golden": "GS-032",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZWgKTQrGAUDCynFVC'}"
+        },
+        {
+          "golden": "GS-033",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZavowxGMpwf71H31L'}"
+        },
+        {
+          "golden": "GS-034",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZea5agVvMCR5byqMA'}"
+        },
+        {
+          "golden": "GS-035",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZiPn9PaxwApbFD9xA'}"
+        },
+        {
+          "golden": "GS-036",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZnGSAx3GFrTYgJy9p'}"
+        },
+        {
+          "golden": "GS-037",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZr5982mVL2ZD6KMvN'}"
+        },
+        {
+          "golden": "GS-038",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZvASgdt5yADqZLwxS'}"
+        },
+        {
+          "golden": "GS-039",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgZzJVNp8njaSC6wkgb'}"
+        },
+        {
+          "golden": "GS-040",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011Chcga4RnebQDjDmCoWu6b'}"
+        },
+        {
+          "golden": "GS-041",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011Chcga8HCpGdjm467YdHDJ'}"
+        },
+        {
+          "golden": "GS-042",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgaBsFwSh3QZXqfCgG7'}"
+        },
+        {
+          "golden": "GS-043",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgaFZGDiZMNg2bnh5iX'}"
+        },
+        {
+          "golden": "GS-044",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgaLg5qaNUWPYunR2bE'}"
+        },
+        {
+          "golden": "GS-045",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgaR51HpeApQY55AWWV'}"
+        },
+        {
+          "golden": "GS-046",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgaVXeCbEntSMwed9mC'}"
+        },
+        {
+          "requirement": "REQ-001",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgaZqcLeYXVcQHj8LP9'}"
+        },
+        {
+          "requirement": "REQ-002",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgadpiS2Ec7gEmy93So'}"
+        },
+        {
+          "requirement": "REQ-003",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgaiBQ1MPvRVNzijCoE'}"
+        },
+        {
+          "requirement": "REQ-004",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcganBFtMQbnN3Rv1Jyg'}"
+        },
+        {
+          "requirement": "REQ-005",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgaqyxXicLCUvwBCiAF'}"
+        },
+        {
+          "requirement": "REQ-006",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgauwLUydCzX5vzPP58'}"
+        },
+        {
+          "requirement": "REQ-007",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgaytTmWpBLHKGzNkfP'}"
+        },
+        {
+          "requirement": "REQ-008",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011Chcgb3kdtQKes1WKpJJFt'}"
+        },
+        {
+          "requirement": "REQ-009",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011Chcgb7kEthxrcscGZdxHg'}"
+        },
+        {
+          "requirement": "REQ-010",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgbBhd5P3V7mgSugXiA'}"
+        },
+        {
+          "requirement": "REQ-011",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgbFc1nJWUafYMJVTDz'}"
+        },
+        {
+          "requirement": "REQ-012",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgbKApv55xbzysvkm5j'}"
+        },
+        {
+          "requirement": "REQ-013",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgbPbjpSKkvgrQ8d4dN'}"
+        },
+        {
+          "requirement": "REQ-014",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgbTFWYUBwTH5McUsKP'}"
+        },
+        {
+          "requirement": "REQ-015",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgbXRX6wY3MwEbTG6SV'}"
+        },
+        {
+          "requirement": "REQ-016",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgbbmicQ4UCSpHbT2FG'}"
+        },
+        {
+          "requirement": "REQ-017",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011Chcgbg8eh2gEni4Rbenwg'}"
+        },
+        {
+          "requirement": "REQ-018",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgbkyMQU9AoknpG18t4'}"
+        },
+        {
+          "requirement": "REQ-019",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgbpsmBf8mqURanAL8u'}"
+        },
+        {
+          "requirement": "REQ-020",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgbtZXDfXPm9vzjU7nH'}"
+        },
+        {
+          "requirement": "REQ-021",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgbyGmy9iz18xZJHkef'}"
+        },
+        {
+          "requirement": "REQ-022",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011Chcgc31X8yVrqoSvJ8yn1'}"
+        },
+        {
+          "requirement": "REQ-023",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011Chcgc79K3ZzpBi3FyPSQU'}"
+        },
+        {
+          "requirement": "REQ-024",
+          "error": "API error: Error code: 404 - {'type': 'error', 'error': {'type': 'not_found_error', 'message': 'model: claude-opus-5-0'}, 'request_id': 'req_011ChcgcAnarfxVk7o6rjkiE'}"
+        }
+      ],
+      "verdicts": []
+    }
+  }
+]
