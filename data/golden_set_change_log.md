@@ -64,3 +64,19 @@ Compared with the `golden_set.json` you uploaded (38 cases). Sources are the v3.
 
 - **GS-037:** now `seen`. Expected result states that Code, Message and Errors are present, each Errors entry has ErrorCode and Message, and Id, Path and Url are optional.
 - **GS-006, GS-009:** expected results now name `UK.OBIE.Field.Missing` with a Path that points to the missing field, because the v3.1.10 example shows both.
+
+## v2.1 (2026-12-02): relinks after the requirements split
+
+Requirements REQ-012, REQ-013 and REQ-010 were split so each behaviour has one owner and one endpoint (see specs/domestic-payments-requirements.md). Only the `requirement_id` links changed, plus the GS-031 note. The test content did not change.
+
+| Case | Was | Now | Why |
+|---|---|---|---|
+| GS-010, GS-011, GS-012 | REQ-011 | REQ-013 | Token rules on POST /domestic-payment-consents now live in REQ-013 |
+| GS-034 | REQ-012 | REQ-019 | Missing idempotency key |
+| GS-040, GS-041 | REQ-012 | REQ-020 | Idempotency key length |
+| GS-035 | REQ-013 | REQ-022 | Missing token on POST /domestic-payments |
+| GS-036 | REQ-013 | REQ-021 | Access to another TPP's resource |
+| GS-022 | REQ-003 | REQ-023 | Amount decimal places |
+| GS-031 | REQ-010 | REQ-024 | Final statuses |
+
+Runs made before this split must be judged against specs/archive/requirements_2026-12-02_before-split.md (use --run-spec).

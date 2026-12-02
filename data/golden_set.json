@@ -143,7 +143,7 @@
     },
     {
       "test_id": "GS-010",
-      "requirement_id": "REQ-011",
+      "requirement_id": "REQ-013",
       "title": "Create consent with no access token",
       "type": "security",
       "preconditions": [
@@ -158,7 +158,7 @@
     },
     {
       "test_id": "GS-011",
-      "requirement_id": "REQ-011",
+      "requirement_id": "REQ-013",
       "title": "Create consent with an expired access token",
       "type": "security",
       "preconditions": [
@@ -173,7 +173,7 @@
     },
     {
       "test_id": "GS-012",
-      "requirement_id": "REQ-011",
+      "requirement_id": "REQ-013",
       "title": "Create consent with a token that lacks payments scope",
       "type": "security",
       "preconditions": [
@@ -332,7 +332,7 @@
     },
     {
       "test_id": "GS-022",
-      "requirement_id": "REQ-003",
+      "requirement_id": "REQ-023",
       "title": "Amount with more decimal places than the schema permits",
       "type": "boundary",
       "preconditions": [
@@ -479,7 +479,7 @@
     },
     {
       "test_id": "GS-031",
-      "requirement_id": "REQ-010",
+      "requirement_id": "REQ-024",
       "title": "A payment at the end of the success lifecycle does not change status again",
       "type": "status",
       "preconditions": [
@@ -491,7 +491,7 @@
       "expected_result": "The status remains unchanged on every retrieval",
       "priority": "medium",
       "basis": "seen",
-      "review_note": "The guidelines do not say explicitly that this status is terminal; nothing in the described lifecycle follows it."
+      "review_note": "REQ-024 is a reading of the guidance (Seen), not a normative rule: it treats AcceptedCreditSettlementCompleted as final."
     },
     {
       "test_id": "GS-032",
@@ -528,7 +528,7 @@
     },
     {
       "test_id": "GS-034",
-      "requirement_id": "REQ-012",
+      "requirement_id": "REQ-019",
       "title": "Submit payment without an idempotency key",
       "type": "negative",
       "preconditions": [
@@ -544,7 +544,7 @@
     },
     {
       "test_id": "GS-035",
-      "requirement_id": "REQ-013",
+      "requirement_id": "REQ-022",
       "title": "Submit payment with no access token",
       "type": "security",
       "preconditions": [
@@ -559,7 +559,7 @@
     },
     {
       "test_id": "GS-036",
-      "requirement_id": "REQ-013",
+      "requirement_id": "REQ-021",
       "title": "Retrieve a consent created by a different PISP",
       "type": "security",
       "preconditions": [
@@ -623,7 +623,7 @@
       "test_id": "GS-039"
     },
     {
-      "requirement_id": "REQ-012",
+      "requirement_id": "REQ-020",
       "title": "Idempotency key at its maximum length",
       "type": "boundary",
       "preconditions": [
@@ -639,7 +639,7 @@
       "test_id": "GS-040"
     },
     {
-      "requirement_id": "REQ-012",
+      "requirement_id": "REQ-020",
       "title": "Idempotency key one character over its maximum length",
       "type": "boundary",
       "preconditions": [
