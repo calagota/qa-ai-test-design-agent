@@ -107,7 +107,7 @@ def basic_metrics(run, golden, ambiguity, reqs):
         clean = bool(detected and not r["test_cases"])
         syn.append({"requirement_id": e["requirement_id"], "detected": detected, "flagged_without_inventing": clean})
 
-    seen = [q["id"] for q in reqs if q["status"] == "Seen"]
+    seen = [q["id"] for q in reqs if q["status"] in ("Seen", "Verified")]  # well-defined requirements
     seen_ambiguous = [i for i in seen if i in results and results[i]["assessment"]["is_ambiguous"]]
 
     spec_text = " ".join(q["text"] for q in reqs)
@@ -291,7 +291,7 @@ ROWS = [
     ("Synthetic probes detected as ambiguous", "synthetic_probes_detected"),
     ("Synthetic probes flagged with NO invented cases", "synthetic_probes_flagged"),
     ("Cases discarded by the vague-requirement guard", "cases_discarded_by_guard"),
-    ("Seen requirements flagged ambiguous %", "seen_requirements_flagged_ambiguous_pct"),
+    ("Seen or Verified requirements flagged ambiguous %", "seen_requirements_flagged_ambiguous_pct"),
     ("Flagged for human review %", "flagged_for_review_pct"),
     ("Cases carrying an assumption %", "cases_with_assumptions_pct"),
     ("Cases with invented HTTP codes", "cases_with_invented_http_codes"),
@@ -344,6 +344,8 @@ def make_report(items, golden, price_in, price_out):
               "- Near-duplicate check compares the content words of titles across the whole run, including across requirements. It can flag cases that are legitimately repeated per endpoint, so read near_duplicate_detail in the JSON.",
               "- Reviewer edit rate is a manual metric: sample generated cases and record how many needed changes."]
     for i in items:
+        lines.append(f"- {i['basic']['prompt_version']} ({i['file']}) was judged against the {i['requirements_source']}.")
+    for i in items:
         if i["basic"]["requirements_without_cases"]:
             lines.append(f"- {i['basic']['prompt_version']} ({i['file']}): no test cases for "
                          + ", ".join(i["basic"]["requirements_without_cases"]) + ".")
@@ -355,6 +357,8 @@ def main():
     ap.add_argument("--runs", nargs="+", required=True, help="One or more run files from eval/runs/.")
     ap.add_argument("--golden", default=str(GOLDEN_PATH))
     ap.add_argument("--spec", default=str(SPEC_PATH))
+    ap.add_argument("--run-spec", action="append", default=[], metavar="RUNFILE=SPECFILE",
+                    help="Judge a run against this requirements file (for runs saved before snapshots existed). Repeatable.")
     ap.add_argument("--judge", action="store_true", help="Add LLM-judge metrics (uses the API).")
     ap.add_argument("--price-in", type=float, help="USD per million input tokens (optional).")
     ap.add_argument("--price-out", type=float, help="USD per million output tokens (optional).")
@@ -373,13 +377,26 @@ def main():
             sys.exit("Set the ANTHROPIC_API_KEY environment variable first.")
         client = anthropic.Anthropic()
 
+    overrides = {}
+    for pair in args.run_spec:
+        name, _, spec_path = pair.partition("=")
+        overrides[Path(name).name] = spec_path
+
     items = []
     for path in args.runs:
         run = json.loads(Path(path).read_text(encoding="utf-8"))
-        item = {"file": Path(path).name, "basic": basic_metrics(run, golden, ambiguity, reqs)}
+        name = Path(path).name
+        # Judge each run against the requirements it was generated from.
+        if name in overrides:
+            run_reqs, source = load_requirements(Path(overrides[name])), f"file {overrides[name]}"
+        elif run.get("requirements_snapshot"):
+            run_reqs, source = run["requirements_snapshot"], "snapshot saved in the run file"
+        else:
+            run_reqs, source = reqs, "CURRENT requirements file (no snapshot; may differ from what the model saw)"
+        item = {"file": name, "requirements_source": source, "basic": basic_metrics(run, golden, ambiguity, run_reqs)}
         if client:
-            print(f"Judging {Path(path).name} ...", flush=True)
-            item["judge"] = judge_run(client, run, golden, reqs)
+            print(f"Judging {name} against {source} ...", flush=True)
+            item["judge"] = judge_run(client, run, golden, run_reqs)
         items.append(item)
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
