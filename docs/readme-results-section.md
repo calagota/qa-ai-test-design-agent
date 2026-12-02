@@ -31,7 +31,7 @@ Two phases, both with a single run per configuration. Phase 1 compared four prom
 
 v1.2 added shared context (more recall, more repetition), v1.3 added "one owner per behaviour" (less repetition, lost token tests), and v1.4 split ambiguity into `vague` and `incomplete` and enforces "vague gets no cases" in code. These numbers are not comparable with phase 2.
 
-Full write-up: [docs/case-study.md](docs/case-study.md). To reproduce: see `src/README.md` and `eval/README.md`.
+Full write-up: [docs/case-study.md](case-study.md). To reproduce: see `src/README.md` and `eval/README.md`.
 
 ## Roadmap
 
