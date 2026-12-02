@@ -450,6 +450,7 @@ def main():
             "spec_file": str(Path(args.spec).name),
             "requirements_attempted": len(reqs),
         },
+        "requirements_snapshot": all_reqs,  # exactly what the model saw, so judging uses the same text
         "results": results,
         "errors": errors,
     }, indent=2), encoding="utf-8")
