@@ -22,3 +22,4 @@ Each requirement carries a status:
 
 - **Seen**: the behaviour was seen in public API documentation (a bank's published implementation of the spec).
 - **Verify**: drafted from general knowledge of the spec and **must be checked against the official spec** before it goes into the golden set.
+- **Verified**: confirmed against the official specification (UK Open Banking Read/Write API v3.1.10) by the author, and the requirement text states the confirmed facts.
