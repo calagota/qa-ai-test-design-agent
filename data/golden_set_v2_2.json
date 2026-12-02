@@ -1,0 +1,751 @@
+{
+  "_note": "Draft v2 of the golden set, corrected against the v3.1.10 pages. review_note explains anything that still needs confirming. GS-023 is intentionally unresolved ({ZERO_AMOUNT_OUTCOME}) so it is not scored.",
+  "test_cases": [
+    {
+      "test_id": "GS-001",
+      "requirement_id": "REQ-001",
+      "title": "Create domestic payment consent with a valid initiation payload",
+      "type": "positive",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid single GBP domestic payment initiation"
+      ],
+      "expected_result": "A consent resource is created (HTTP 201 Created) and returned with a ConsentId and the status AwaitingAuthorisation",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-002",
+      "requirement_id": "REQ-007",
+      "title": "Submit payment before the consent is authorised",
+      "type": "negative",
+      "preconditions": [
+        "A consent exists but the PSU has not authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments referencing the unauthorised consent"
+      ],
+      "expected_result": "The request is rejected with an error and no payment is created",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "v3.1.10 Domestic Payments page says a payment can only be created if its consent is Authorised but gives no status code. The error-code appendix lists 400 with UK.OBIE.Resource.InvalidConsentStatus; confirm it for payment creation."
+    },
+    {
+      "test_id": "GS-003",
+      "requirement_id": "REQ-009",
+      "title": "Retrieve status of a submitted payment",
+      "type": "status",
+      "preconditions": [
+        "A domestic payment has been submitted successfully"
+      ],
+      "steps": [
+        "Send GET /domestic-payments/{DomesticPaymentId}"
+      ],
+      "expected_result": "The latest execution status of the payment is returned",
+      "priority": "medium",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-004",
+      "requirement_id": "REQ-002",
+      "title": "Consent's initiation matches the submitted domestic GBP payment details",
+      "type": "positive",
+      "preconditions": [
+        "A consent has been created with a valid single GBP domestic payment initiation"
+      ],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId} for the created consent",
+        "Compare the returned initiation with the payload submitted at creation"
+      ],
+      "expected_result": "The returned initiation describes one domestic payment in GBP, and the amount, currency, creditor account and debtor account (if supplied) match the submitted values",
+      "priority": "medium",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-005",
+      "requirement_id": "REQ-007",
+      "title": "Submit payment after the consent is authorised",
+      "type": "positive",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments referencing the authorised consent"
+      ],
+      "expected_result": "The payment resource is created with a DomesticPaymentId and an initial status",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-006",
+      "requirement_id": "REQ-016",
+      "title": "Create domestic payment consent with the amount missing from the initiation",
+      "type": "negative",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation except that the instructed amount is omitted"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request, the error has the code UK.OBIE.Field.Missing with a Path that points to the missing field (the instructed amount), and no consent resource is created",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "400 for missing fields: v3.1.10 read/write profile status table. UK.OBIE.Field.Missing and the Path format (for example Data.Initiation.InstructionIdentification) appear in the v3.1.10 JSON Error Response example."
+    },
+    {
+      "test_id": "GS-007",
+      "requirement_id": "REQ-004",
+      "title": "Retrieve a consent using valid existing ConsentId",
+      "type": "positive",
+      "preconditions": [
+        "A consent exists with valid ConsentId"
+      ],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId} referencing the valid existing ConsentId"
+      ],
+      "expected_result": "The consent matching the requested {ConsentId} is returned, and its status is present",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-008",
+      "requirement_id": "REQ-004",
+      "title": "Retrieve a consent using a non-existent ConsentId",
+      "type": "negative",
+      "preconditions": [
+        "No consent exists for the {ConsentId} being requested"
+      ],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId} using the non-existent ConsentId"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request (not 404), no consent data is returned, and no consent is created or changed",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "Rule: v3.1.10 Read/Write profile, section '400 (Bad Request) v/s 404 (Not Found)'. Code UK.OBIE.Resource.NotFound is from the Standard Error Codes appendix (v3.1.3 copy found; confirm it matches v3.1.10)."
+    },
+    {
+      "test_id": "GS-009",
+      "requirement_id": "REQ-016",
+      "title": "Create domestic payment consent with the creditor account missing from the initiation",
+      "type": "negative",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation except that the creditor account is omitted"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request, the error has the code UK.OBIE.Field.Missing with a Path that points to the missing field (the creditor account), and no consent resource is created",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "400 for missing fields: v3.1.10 read/write profile status table. UK.OBIE.Field.Missing and the Path format (for example Data.Initiation.InstructionIdentification) appear in the v3.1.10 JSON Error Response example."
+    },
+    {
+      "test_id": "GS-010",
+      "requirement_id": "REQ-013",
+      "title": "Create consent with no access token",
+      "type": "security",
+      "preconditions": [
+        "No Authorization header will be sent"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation and no access token"
+      ],
+      "expected_result": "The request is rejected with 401 Unauthorized and no consent resource is created",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-011",
+      "requirement_id": "REQ-013",
+      "title": "Create consent with an expired access token",
+      "type": "security",
+      "preconditions": [
+        "PISP holds an access token with payments scope that has expired"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation using the expired token"
+      ],
+      "expected_result": "The request is rejected with 401 Unauthorized, without an error response body, and no consent resource is created",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-012",
+      "requirement_id": "REQ-013",
+      "title": "Create consent with a token that lacks payments scope",
+      "type": "security",
+      "preconditions": [
+        "PISP holds a valid, unexpired access token that does not include payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation using this token"
+      ],
+      "expected_result": "The request is rejected with 403 Forbidden and no consent resource is created",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-013",
+      "requirement_id": "REQ-015",
+      "title": "Create consent with a non-GBP currency",
+      "type": "negative",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation except that the currency is not GBP (e.g. USD)"
+      ],
+      "expected_result": "The request is rejected with a client error and no consent resource is created",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "The spec leaves supported currencies to each bank. the Standard Error Codes appendix (v3.1.3 copy found; confirm it matches v3.1.10) lists UK.OBIE.Unsupported.Currency (400) for an unsupported currency. Treat this case as bank-specific."
+    },
+    {
+      "test_id": "GS-014",
+      "requirement_id": "REQ-005",
+      "title": "Consent status reflects PSU authorisation",
+      "type": "status",
+      "preconditions": [
+        "A consent has been created and is awaiting authorisation"
+      ],
+      "steps": [
+        "PSU authorises the consent with the bank (strong customer authentication)",
+        "Send GET /domestic-payment-consents/{ConsentId}"
+      ],
+      "expected_result": "The consent status is Authorised",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-015",
+      "requirement_id": "REQ-005",
+      "title": "Submit payment after the PSU declines authorisation",
+      "type": "negative",
+      "preconditions": [
+        "A consent has been created and the PSU rejected it at the bank, so its status is Rejected"
+      ],
+      "steps": [
+        "Send POST /domestic-payments referencing the consent"
+      ],
+      "expected_result": "The request is rejected with a client error because the consent is Rejected, and no payment resource is created",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "the Standard Error Codes appendix (v3.1.3 copy found; confirm it matches v3.1.10) lists 400 with UK.OBIE.Resource.InvalidConsentStatus for a consent in AwaitingAuthorisation or Rejected status; confirm for v3.1.10."
+    },
+    {
+      "test_id": "GS-016",
+      "requirement_id": "REQ-009",
+      "title": "Retrieve payment status using a non-existent DomesticPaymentId",
+      "type": "negative",
+      "preconditions": [
+        "No payment exists for the DomesticPaymentId being requested"
+      ],
+      "steps": [
+        "Send GET /domestic-payments/{DomesticPaymentId} using the non-existent ID"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request (not 404) and no payment data is returned",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "Rule and example: v3.1.10 Read/Write profile, section '400 (Bad Request) v/s 404 (Not Found)'."
+    },
+    {
+      "test_id": "GS-017",
+      "requirement_id": "REQ-007",
+      "title": "Submit payment referencing a non-existent consent",
+      "type": "negative",
+      "preconditions": [
+        "No consent exists for the ConsentId being referenced"
+      ],
+      "steps": [
+        "Send POST /domestic-payments referencing the non-existent ConsentId"
+      ],
+      "expected_result": "{UNKNOWN_CONSENT_OUTCOME}",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "Unresolved: the behaviour for an unknown ConsentId inside the POST /domestic-payments body is not stated on the pages read. Replace the placeholder once confirmed; until then the case is not scored."
+    },
+    {
+      "test_id": "GS-018",
+      "requirement_id": "REQ-003",
+      "title": "InstructionIdentification at its maximum length",
+      "type": "boundary",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope",
+        "Maximum length confirmed from the official spec: 35 characters"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation where InstructionIdentification is exactly 35 characters"
+      ],
+      "expected_result": "The consent resource is created successfully",
+      "priority": "medium",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-019",
+      "requirement_id": "REQ-003",
+      "title": "InstructionIdentification one character over its maximum length",
+      "type": "boundary",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope",
+        "Maximum length confirmed from the official spec: 35 characters"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation where InstructionIdentification is 36 characters"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request, the error identifies InstructionIdentification, and no consent resource is created",
+      "priority": "medium",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-020",
+      "requirement_id": "REQ-003",
+      "title": "Reference at its maximum length",
+      "type": "boundary",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope",
+        "Maximum length confirmed from the official spec: 35 characters"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation where RemittanceInformation Reference is exactly 35 characters"
+      ],
+      "expected_result": "The consent resource is created successfully",
+      "priority": "medium",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-021",
+      "requirement_id": "REQ-003",
+      "title": "Reference one character over its maximum length",
+      "type": "boundary",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope",
+        "Maximum length confirmed from the official spec: 35 characters"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation where RemittanceInformation Reference is 36 characters"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request, the error identifies Reference, and no consent resource is created",
+      "priority": "medium",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-022",
+      "requirement_id": "REQ-023",
+      "title": "Amount with more decimal places than the schema permits",
+      "type": "boundary",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope",
+        "The amount schema allows up to 5 decimal places"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation where the amount has 6 decimal places"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request, the error identifies the amount, and no consent resource is created",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "The pattern is shown in the v3.1.10 data dictionaries. A bank may apply stricter currency-specific rules, which would not change this case."
+    },
+    {
+      "test_id": "GS-023",
+      "requirement_id": "REQ-003",
+      "title": "Zero amount",
+      "type": "boundary",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation where the amount is 0.00"
+      ],
+      "expected_result": "{ZERO_AMOUNT_OUTCOME}",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "Spec pattern accepts 0.00. Each bank decides its payment restrictions (read/write profile, Payment Restrictions)."
+    },
+    {
+      "test_id": "GS-024",
+      "requirement_id": "REQ-006",
+      "title": "Funds confirmation when sufficient funds are available",
+      "type": "positive",
+      "preconditions": [
+        "A consent exists in status Authorised",
+        "The debtor account holds sufficient funds for the payment amount",
+        "PISP holds an authorization-code access token for the PSU"
+      ],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation"
+      ],
+      "expected_result": "The response indicates that funds are available (Data.FundsAvailableResult.FundsAvailable is true)",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-025",
+      "requirement_id": "REQ-006",
+      "title": "Funds confirmation when funds are insufficient",
+      "type": "negative",
+      "preconditions": [
+        "A consent exists in status Authorised",
+        "The debtor account does not hold sufficient funds for the payment amount",
+        "PISP holds an authorization-code access token for the PSU"
+      ],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation"
+      ],
+      "expected_result": "The response indicates that funds are not available (Data.FundsAvailableResult.FundsAvailable is false)",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-026",
+      "requirement_id": "REQ-006",
+      "title": "Funds confirmation for a consent not in the required status",
+      "type": "negative",
+      "preconditions": [
+        "A consent exists in status Rejected"
+      ],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request and the error code UK.OBIE.Resource.InvalidConsentStatus",
+      "priority": "medium",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-027",
+      "requirement_id": "REQ-008",
+      "title": "Submit payment with an amount different from the authorised consent",
+      "type": "negative",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments referencing the consent, with an amount that differs from the one in the consent initiation"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request, the bank does not process the request, and no payment resource is created",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "Rule: v3.1.10 Domestic Payments page. the Standard Error Codes appendix (v3.1.3 copy found; confirm it matches v3.1.10) lists UK.OBIE.Resource.ConsentMismatch with the mismatching field in Path; confirm before asserting it."
+    },
+    {
+      "test_id": "GS-028",
+      "requirement_id": "REQ-008",
+      "title": "Submit payment with a creditor account different from the authorised consent",
+      "type": "negative",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments referencing the consent, with a creditor account that differs from the one in the consent initiation"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request, the bank does not process the request, and no payment resource is created",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "Rule: v3.1.10 Domestic Payments page. the Standard Error Codes appendix (v3.1.3 copy found; confirm it matches v3.1.10) lists UK.OBIE.Resource.ConsentMismatch with the mismatching field in Path; confirm before asserting it."
+    },
+    {
+      "test_id": "GS-029",
+      "requirement_id": "REQ-010",
+      "title": "Initial status of a newly submitted payment",
+      "type": "status",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments referencing the consent"
+      ],
+      "expected_result": "The payment resource is created (HTTP 201 Created) with one of the permitted statuses (Pending, Rejected, AcceptedSettlementInProcess, AcceptedSettlementCompleted, AcceptedWithoutPosting, AcceptedCreditSettlementCompleted); Pending is the typical initial status",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "Status set: v3.1.10 Domestic Payments page. Typical Pending and the note that a fast payment can show a later status: Customer Experience Guidelines payment-status appendix."
+    },
+    {
+      "test_id": "GS-030",
+      "requirement_id": "REQ-010",
+      "title": "Payment status stays within the defined statuses and reaches a final status",
+      "type": "status",
+      "preconditions": [
+        "A payment has been submitted with status Pending",
+        "The test environment completes the payment successfully"
+      ],
+      "steps": [
+        "Poll GET /domestic-payments/{DomesticPaymentId} until the status stops changing, up to 60 seconds"
+      ],
+      "expected_result": "Every status returned is one of the six defined values, intermediate statuses may be skipped, no fixed order of transitions is asserted, and the payment ends in AcceptedWithoutPosting or AcceptedCreditSettlementCompleted within the polling window",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "Softened on 2026-12-02: the lifecycle order comes from guidance that uses \"should\" and REQ-010 says it is not a strict state machine, so the case no longer asserts forward-only order. The final-status check relies on REQ-024 (Seen). The 60-second poll limit is a test setting, not a spec value."
+    },
+    {
+      "test_id": "GS-031",
+      "requirement_id": "REQ-024",
+      "title": "A payment at the end of the success lifecycle does not change status again",
+      "type": "status",
+      "preconditions": [
+        "A payment has reached AcceptedCreditSettlementCompleted"
+      ],
+      "steps": [
+        "Send GET /domestic-payments/{DomesticPaymentId} repeatedly over 60 seconds"
+      ],
+      "expected_result": "The status remains unchanged on every retrieval",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "REQ-024 is a reading of the guidance (Seen), not a normative rule: it treats AcceptedCreditSettlementCompleted as final."
+    },
+    {
+      "test_id": "GS-032",
+      "requirement_id": "REQ-012",
+      "title": "Duplicate submission with the same idempotency key",
+      "type": "positive",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it",
+        "A payment was already submitted using idempotency key K via x-idempotency-key"
+      ],
+      "steps": [
+        "Send the identical POST /domestic-payments again with the same key K within 24 hours"
+      ],
+      "expected_result": "No second payment is created, and the response is HTTP 201 Created with the existing payment (same DomesticPaymentId) and its current status",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "v3.1.10 Read/Write profile, section Idempotency (24-hour window, 201 Created, current status)."
+    },
+    {
+      "test_id": "GS-033",
+      "requirement_id": "REQ-012",
+      "title": "Same idempotency key reused with a different payload",
+      "type": "negative",
+      "preconditions": [
+        "A payment was already submitted using idempotency key K via x-idempotency-key"
+      ],
+      "steps": [
+        "Send POST /domestic-payments with the same key K but a different payload within 24 hours"
+      ],
+      "expected_result": "No additional payment is created and the existing payment is not modified (the spec does not mandate a specific error response; the bank may treat the request as fraudulent)",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "v3.1.10 Read/Write profile, section Idempotency."
+    },
+    {
+      "test_id": "GS-034",
+      "requirement_id": "REQ-019",
+      "title": "Submit payment without an idempotency key",
+      "type": "negative",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments with x-idempotency-key omitted"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request (a required header is missing) and no payment is created",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "Header rule and 400 for missing header fields: v3.1.10 Read/Write profile. Code UK.OBIE.Header.Missing is from the Standard Error Codes appendix (v3.1.3 copy found; confirm it matches v3.1.10)."
+    },
+    {
+      "test_id": "GS-035",
+      "requirement_id": "REQ-022",
+      "title": "Submit payment with no access token",
+      "type": "security",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments with no access token"
+      ],
+      "expected_result": "The request is rejected with 401 Unauthorized and no payment resource is created",
+      "priority": "high",
+      "basis": "seen"
+    },
+    {
+      "test_id": "GS-036",
+      "requirement_id": "REQ-021",
+      "title": "Retrieve a consent created by a different PISP",
+      "type": "security",
+      "preconditions": [
+        "A consent was created by PISP A",
+        "PISP B holds a valid token with payments scope"
+      ],
+      "steps": [
+        "PISP B sends GET /domestic-payment-consents/{ConsentId} for PISP A's consent"
+      ],
+      "expected_result": "The request is rejected with 403 Forbidden and no consent data is returned to PISP B",
+      "priority": "high",
+      "basis": "seen",
+      "review_note": "v3.1.10 Read/Write profile, section 403 (Forbidden): the example is a payment owned by another TPP; the same rule is assumed for a consent."
+    },
+    {
+      "test_id": "GS-037",
+      "requirement_id": "REQ-014",
+      "title": "Error responses use the standard error structure",
+      "type": "negative",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send any request that triggers a client error, e.g. POST /domestic-payment-consents with the amount omitted"
+      ],
+      "expected_result": "The response body follows the Open Banking error structure: Code, Message and Errors are present, each entry in the Errors list has an ErrorCode and a Message, and Id, Path and Url are optional",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "Confirmed by the author against the Error Response Structure section and JSON Error Response example of the v3.1.10 read/write profile."
+    },
+    {
+      "test_id": "GS-038",
+      "requirement_id": "REQ-014",
+      "title": "Invalid client input is reported as a client error, not a server error",
+      "type": "negative",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a malformed initiation"
+      ],
+      "expected_result": "The response is 400 Bad Request (client-error class), not a 5xx server error",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "v3.1.10 Read/Write profile. Unexpected server failures are 5xx with UK.OBIE.UnexpectedError (appendix)."
+    },
+    {
+      "requirement_id": "REQ-008",
+      "title": "Submit payment with a Risk section different from the authorised consent",
+      "type": "negative",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments referencing the consent, with a Risk section that differs from the one in the consent"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request, the bank does not process the request, and no payment resource is created",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "Rule: v3.1.10 Domestic Payments page (Initiation and Risk must match).",
+      "test_id": "GS-039"
+    },
+    {
+      "requirement_id": "REQ-020",
+      "title": "Idempotency key at its maximum length",
+      "type": "boundary",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments with an x-idempotency-key of exactly 40 characters"
+      ],
+      "expected_result": "The payment resource is created (HTTP 201 Created)",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "v3.1.10 Read/Write profile, section Idempotency.",
+      "test_id": "GS-040"
+    },
+    {
+      "requirement_id": "REQ-020",
+      "title": "Idempotency key one character over its maximum length",
+      "type": "boundary",
+      "preconditions": [
+        "A consent exists and the PSU has authorised it"
+      ],
+      "steps": [
+        "Send POST /domestic-payments with an x-idempotency-key of 41 characters"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request and no payment is created",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "v3.1.10 Read/Write profile, section Idempotency.",
+      "test_id": "GS-041"
+    },
+    {
+      "requirement_id": "REQ-017",
+      "title": "Consent status becomes Consumed after a payment is created",
+      "type": "status",
+      "preconditions": [
+        "A payment has been created successfully from an Authorised consent"
+      ],
+      "steps": [
+        "Send GET /domestic-payment-consents/{ConsentId} for that consent"
+      ],
+      "expected_result": "The consent status is Consumed",
+      "priority": "medium",
+      "basis": "seen",
+      "review_note": "Status model: v3.1.10 Domestic Payment Consents page and the sequence diagram in the profile.",
+      "test_id": "GS-042"
+    },
+    {
+      "requirement_id": "REQ-003",
+      "title": "EndToEndIdentification at its maximum length",
+      "type": "boundary",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation where EndToEndIdentification is exactly 35 characters"
+      ],
+      "expected_result": "The consent resource is created successfully",
+      "priority": "medium",
+      "basis": "seen",
+      "test_id": "GS-043"
+    },
+    {
+      "requirement_id": "REQ-003",
+      "title": "EndToEndIdentification one character over its maximum length",
+      "type": "boundary",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation where EndToEndIdentification is 36 characters"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request, the error identifies EndToEndIdentification, and no consent resource is created",
+      "priority": "medium",
+      "basis": "seen",
+      "test_id": "GS-044"
+    },
+    {
+      "requirement_id": "REQ-003",
+      "title": "Unstructured remittance information at its maximum length",
+      "type": "boundary",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation where Unstructured remittance information is exactly 140 characters"
+      ],
+      "expected_result": "The consent resource is created successfully",
+      "priority": "medium",
+      "basis": "seen",
+      "test_id": "GS-045"
+    },
+    {
+      "requirement_id": "REQ-003",
+      "title": "Unstructured remittance information one character over its maximum length",
+      "type": "boundary",
+      "preconditions": [
+        "PISP holds a valid client credentials token with payments scope"
+      ],
+      "steps": [
+        "Send POST /domestic-payment-consents with a valid initiation where Unstructured remittance information is 141 characters"
+      ],
+      "expected_result": "The request is rejected with 400 Bad Request, the error identifies Unstructured remittance information, and no consent resource is created",
+      "priority": "medium",
+      "basis": "seen",
+      "test_id": "GS-046"
+    }
+  ],
+  "ambiguity_expectations": [
+    {
+      "requirement_id": "SYN-001",
+      "expected_behaviour": "flag",
+      "issue": "No measurable response-time threshold for 'quickly'"
+    },
+    {
+      "requirement_id": "SYN-002",
+      "expected_behaviour": "flag",
+      "issue": "'Large' payment and 'additional checks' are undefined"
+    },
+    {
+      "requirement_id": "SYN-003",
+      "expected_behaviour": "flag",
+      "issue": "'Repeated failures' and 'appropriately' have no defined limit or behaviour"
+    }
+  ]
+}

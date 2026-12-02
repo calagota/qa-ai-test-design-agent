@@ -80,3 +80,9 @@ Requirements REQ-012, REQ-013 and REQ-010 were split so each behaviour has one o
 | GS-031 | REQ-010 | REQ-024 | Final statuses |
 
 Runs made before this split must be judged against specs/archive/requirements_2026-12-02_before-split.md (use --run-spec).
+
+## v2.2 (2026-12-02): GS-030 softened, GS-017 unresolved
+
+- **GS-030:** no longer asserts forward-only order. Guidance uses "should" and REQ-010 says the lifecycle is not a strict state machine. The case now checks that every status is one of the six, skipped steps are fine, and the payment reaches a final status (REQ-024).
+- **GS-017:** expected result replaced with `{UNKNOWN_CONSENT_OUTCOME}` because the spec pages read do not state the behaviour for an unknown ConsentId in a payment request. Not scored until resolved.
+- Scored cases: 44 of 46 (GS-017 and GS-023 unresolved). This file is committed as `data/golden_set.json`.
