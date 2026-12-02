@@ -424,8 +424,21 @@ def main():
             # Orchestration safeguard: a failed call is never silently dropped.
             errors.append({"requirement_id": r["id"], "error": error, "needs_human_review": True})
             continue
+        extra_notes = []
+        if (version == "v1.4" and not design["assessment"].get("is_ambiguous")
+                and not design["test_cases"]):
+            # A well-defined requirement with no test cases is a silent failure (seen on REQ-010
+            # in run_20261202T072744Z). Retry once, then route to review if it stays empty.
+            print(f"  {r['id']}: no test cases for a well-defined requirement, retrying once", flush=True)
+            d2, u2, l2, e2 = call_claude(client, r, system_prompt, get_tool(version))
+            if not e2:
+                design = d2
+                usage = {k: usage.get(k, 0) + u2.get(k, 0) for k in set(usage) | set(u2)}
+                latency = round(latency + l2, 1)
+            if not design["test_cases"] and not design["assessment"].get("is_ambiguous"):
+                extra_notes.append("guard: no test cases for a requirement the model rated well-defined")
         design, guard_notes = enforce_rules(design, version)
-        reasons = needs_review(r, design, version) + guard_notes
+        reasons = needs_review(r, design, version) + guard_notes + extra_notes
         results.append({
             "requirement_id": r["id"],
             "requirement_status": r["status"],
