@@ -1,0 +1,1343 @@
+{
+  "run_metadata": {
+    "timestamp_utc": "20261202T003450Z",
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "v1.4",
+    "strict_tool_schema": true,
+    "spec_file": "domestic-payments-requirements.md",
+    "requirements_attempted": 21
+  },
+  "results": [
+    {
+      "requirement_id": "REQ-001",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "PISP creates a domestic payment consent with a valid request",
+          "type": "positive",
+          "preconditions": [
+            "PISP has a valid client-credentials access token with at least the payments scope",
+            "A valid initiation payload with all mandatory fields is prepared",
+            "A valid x-idempotency-key is available"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with the valid payload and the idempotency key",
+            "Note the response and the returned consent identifier"
+          ],
+          "expected_result": "The request is accepted and a new domestic payment consent is created; the response returns the consent with its ConsentId and its initial status AwaitingAuthorisation.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Created consent can be found afterwards",
+          "type": "status",
+          "preconditions": [
+            "A consent was just created by the PISP via POST /domestic-payment-consents"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} with the returned ConsentId using a valid client-credentials token"
+          ],
+          "expected_result": "The consent exists and is returned with the same Initiation data that was submitted and the status AwaitingAuthorisation.",
+          "priority": "medium",
+          "assumptions": null
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3765,
+        "output_tokens": 533
+      },
+      "latency_seconds": 4.61
+    },
+    {
+      "requirement_id": "REQ-002",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "medium",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Create consent describing one domestic GBP payment from debtor account to creditor",
+          "type": "positive",
+          "preconditions": [
+            "PISP has a valid client-credentials access token with the payments scope",
+            "Valid x-idempotency-key available"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with an Initiation containing InstructionIdentification, EndToEndIdentification, an instructed amount in GBP, a DebtorAccount and a creditor account (SchemeName, Identification, Name)",
+            "Inspect the response"
+          ],
+          "expected_result": "The consent is created successfully and the returned Initiation describes a single GBP payment with the supplied debtor account and creditor account.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Retrieved consent keeps the single-payment debtor-to-creditor initiation",
+          "type": "positive",
+          "preconditions": [
+            "A consent was created with a DebtorAccount, a creditor account and a GBP amount",
+            "PISP has a valid client-credentials access token"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} for the created consent",
+            "Compare the returned Initiation with the one submitted"
+          ],
+          "expected_result": "The returned Initiation describes one payment with the same debtor account, creditor and GBP amount as submitted.",
+          "priority": "medium",
+          "assumptions": null
+        },
+        {
+          "title": "Initiation describing more than one payment is not accepted as a single-payment consent",
+          "type": "negative",
+          "preconditions": [
+            "PISP has a valid client-credentials access token with the payments scope",
+            "Valid x-idempotency-key available"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with an Initiation body that attempts to describe two payments (for example two instructed amounts or two creditor accounts)",
+            "Inspect the response and any resulting consent"
+          ],
+          "expected_result": "The request is rejected and no consent describing more than one payment is created.",
+          "priority": "medium",
+          "assumptions": "The initiation payload structure permits only one payment, so an attempt to describe several is treated as an invalid payload."
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3769,
+        "output_tokens": 1287
+      },
+      "latency_seconds": 9.67
+    },
+    {
+      "requirement_id": "REQ-003",
+      "requirement_status": "Verified",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Identifier fields at exactly 35 characters and unstructured remittance information at exactly 140 characters are accepted",
+          "type": "boundary",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A valid payload is prepared with all mandatory fields in GBP"
+          ],
+          "steps": [
+            "Set InstructionIdentification, EndToEndIdentification and Reference each to exactly 35 characters",
+            "Set unstructured remittance information to exactly 140 characters",
+            "Send POST /domestic-payment-consents with a valid x-idempotency-key"
+          ],
+          "expected_result": "The length limits do not cause a rejection and the consent is created.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "InstructionIdentification of 36 characters is rejected",
+          "type": "boundary",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A valid payload is prepared, with all other fields within their limits"
+          ],
+          "steps": [
+            "Set InstructionIdentification to 36 characters",
+            "Send POST /domestic-payment-consents with a valid x-idempotency-key"
+          ],
+          "expected_result": "The request is rejected and no consent is created.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "EndToEndIdentification or Reference of 36 characters is rejected",
+          "type": "boundary",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A valid payload is prepared, with all other fields within their limits"
+          ],
+          "steps": [
+            "Set EndToEndIdentification to 36 characters",
+            "Send POST /domestic-payment-consents with a valid x-idempotency-key and note the result",
+            "Restore EndToEndIdentification to a valid value and set Reference to 36 characters",
+            "Send POST /domestic-payment-consents again with a new x-idempotency-key"
+          ],
+          "expected_result": "Both requests are rejected and no consent is created for either.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Unstructured remittance information of 141 characters is rejected",
+          "type": "boundary",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A valid payload is prepared, with all other fields within their limits"
+          ],
+          "steps": [
+            "Set unstructured remittance information to 141 characters",
+            "Send POST /domestic-payment-consents with a valid x-idempotency-key"
+          ],
+          "expected_result": "The request is rejected and no consent is created.",
+          "priority": "high",
+          "assumptions": null
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3815,
+        "output_tokens": 946
+      },
+      "latency_seconds": 5.9
+    },
+    {
+      "requirement_id": "REQ-004",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Retrieve an existing consent by ConsentId",
+          "type": "positive",
+          "preconditions": [
+            "A consent has been created by the PISP and its ConsentId is known",
+            "The PISP holds a valid client-credentials access token with the payments scope"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} with the ConsentId of the existing consent"
+          ],
+          "expected_result": "The request succeeds and the response contains the consent resource identified by that ConsentId, including its Initiation payload and its current status.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Retrieval returns the current consent status after it changes",
+          "type": "status",
+          "preconditions": [
+            "A consent exists in status AwaitingAuthorisation",
+            "The PISP holds a valid client-credentials access token"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} and note the status",
+            "Have the PSU authorise the consent with the bank",
+            "Send GET /domestic-payment-consents/{ConsentId} again"
+          ],
+          "expected_result": "The first response shows AwaitingAuthorisation and the second shows Authorised. The GET calls themselves do not change the status.",
+          "priority": "medium",
+          "assumptions": null
+        },
+        {
+          "title": "Retrieve a consent with a ConsentId that does not exist",
+          "type": "negative",
+          "preconditions": [
+            "The PISP holds a valid client-credentials access token",
+            "No consent exists with the ConsentId to be used"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} with an unknown ConsentId"
+          ],
+          "expected_result": "The request is rejected with 400 Bad Request (not 404) and an Open Banking error structure in the body; no consent is returned.",
+          "priority": "medium",
+          "assumptions": null
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3773,
+        "output_tokens": 719
+      },
+      "latency_seconds": 4.8
+    },
+    {
+      "requirement_id": "REQ-005",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Payment can be submitted after PSU authorises the consent with SCA",
+          "type": "positive",
+          "preconditions": [
+            "A domestic payment consent exists that was created by the PISP",
+            "The PSU has completed strong customer authentication with the bank for this consent",
+            "Valid tokens and idempotency key are available"
+          ],
+          "steps": [
+            "Submit POST /domestic-payments with Initiation and Risk matching the authorised consent"
+          ],
+          "expected_result": "The request is accepted and a payment is created from the authorised consent.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Payment submission is refused when the PSU has not authorised the consent",
+          "type": "negative",
+          "preconditions": [
+            "A domestic payment consent exists that was created by the PISP",
+            "The PSU has not completed authorisation (SCA) for the consent",
+            "Valid tokens and idempotency key are available"
+          ],
+          "steps": [
+            "Submit POST /domestic-payments with Initiation and Risk matching the unauthorised consent"
+          ],
+          "expected_result": "The request is rejected and no payment is created.",
+          "priority": "high",
+          "assumptions": "The exact error response is owned by other requirements and is not checked here."
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3777,
+        "output_tokens": 960
+      },
+      "latency_seconds": 7.37
+    },
+    {
+      "requirement_id": "REQ-006",
+      "requirement_status": "Verified",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Funds confirmation for an Authorised consent returns FundsAvailable result",
+          "type": "positive",
+          "preconditions": [
+            "A domestic payment consent exists with status Authorised",
+            "PISP holds a valid authorization-code token with the payments scope"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation for the Authorised consent"
+          ],
+          "expected_result": "The request succeeds and the response contains a FundsAvailable value that is true or false.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Funds confirmation for a consent in AwaitingAuthorisation is rejected",
+          "type": "negative",
+          "preconditions": [
+            "A domestic payment consent exists with status AwaitingAuthorisation",
+            "PISP holds a valid authorization-code token with the payments scope"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation for the consent"
+          ],
+          "expected_result": "The bank responds with 400 Bad Request and error code UK.OBIE.Resource.InvalidConsentStatus; no FundsAvailable result is returned.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Funds confirmation for a Rejected or Consumed consent is rejected",
+          "type": "negative",
+          "preconditions": [
+            "A domestic payment consent exists with status Consumed (or Rejected)",
+            "PISP holds a valid authorization-code token with the payments scope"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation for the consent"
+          ],
+          "expected_result": "The bank responds with 400 Bad Request and error code UK.OBIE.Resource.InvalidConsentStatus.",
+          "priority": "medium",
+          "assumptions": "Any status other than Authorised is treated the same way, per 'otherwise'."
+        },
+        {
+          "title": "Funds confirmation does not change the consent status",
+          "type": "status",
+          "preconditions": [
+            "A domestic payment consent exists with status Authorised",
+            "PISP holds a valid authorization-code token with the payments scope"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation",
+            "Retrieve the consent with GET /domestic-payment-consents/{ConsentId}"
+          ],
+          "expected_result": "The consent status is still Authorised after the funds check.",
+          "priority": "medium",
+          "assumptions": null
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3872,
+        "output_tokens": 929
+      },
+      "latency_seconds": 7.88
+    },
+    {
+      "requirement_id": "REQ-007",
+      "requirement_status": "Verified",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Payment is created from an Authorised consent",
+          "type": "positive",
+          "preconditions": [
+            "A domestic payment consent exists and has status Authorised (PSU completed strong customer authentication)",
+            "PISP holds a valid authorization-code access token for the PSU",
+            "Payment request Initiation and Risk match the consent"
+          ],
+          "steps": [
+            "Send POST /domestic-payments referencing the Authorised consent with a unique x-idempotency-key"
+          ],
+          "expected_result": "The payment is created and a payment resource with a payment id and a payment status is returned.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Payment is not created when consent is AwaitingAuthorisation",
+          "type": "negative",
+          "preconditions": [
+            "A domestic payment consent exists with status AwaitingAuthorisation (PSU has not authorised it)",
+            "PISP holds a valid access token",
+            "Payment request matches the consent"
+          ],
+          "steps": [
+            "Send POST /domestic-payments referencing the consent"
+          ],
+          "expected_result": "The request is rejected and no payment is created; the consent status remains AwaitingAuthorisation.",
+          "priority": "high",
+          "assumptions": "The exact error code and HTTP status for this case are not specified in the requirements, so only rejection and no payment creation are checked."
+        },
+        {
+          "title": "Payment is not created when consent is Rejected",
+          "type": "negative",
+          "preconditions": [
+            "A domestic payment consent exists with status Rejected",
+            "PISP holds a valid access token",
+            "Payment request matches the consent"
+          ],
+          "steps": [
+            "Send POST /domestic-payments referencing the Rejected consent"
+          ],
+          "expected_result": "The request is rejected and no payment is created.",
+          "priority": "medium",
+          "assumptions": null
+        },
+        {
+          "title": "Payment is not created a second time from a Consumed consent",
+          "type": "negative",
+          "preconditions": [
+            "A payment has already been created from the consent, so the consent status is Consumed",
+            "PISP holds a valid access token",
+            "Use a new x-idempotency-key different from the first payment's key"
+          ],
+          "steps": [
+            "Send POST /domestic-payments again referencing the Consumed consent with the new idempotency key"
+          ],
+          "expected_result": "The request is rejected and no additional payment is created.",
+          "priority": "medium",
+          "assumptions": "Consumed is treated as a non-Authorised status, so the payment is refused."
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3789,
+        "output_tokens": 881
+      },
+      "latency_seconds": 5.77
+    },
+    {
+      "requirement_id": "REQ-008",
+      "requirement_status": "Verified",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Payment with Initiation and Risk identical to the consent is accepted for processing",
+          "type": "positive",
+          "preconditions": [
+            "A domestic payment consent exists with status Authorised",
+            "Valid authorization-code token for the PSU and a valid idempotency key are available"
+          ],
+          "steps": [
+            "Submit POST /domestic-payments with Initiation and Risk sections copied unchanged from the consent",
+            "Observe the response"
+          ],
+          "expected_result": "The request is not rejected for a mismatch; the payment is created.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Payment with a modified Initiation section is rejected",
+          "type": "negative",
+          "preconditions": [
+            "A domestic payment consent exists with status Authorised",
+            "Valid authorization-code token for the PSU and a valid idempotency key are available"
+          ],
+          "steps": [
+            "Submit POST /domestic-payments with Risk identical to the consent but with one Initiation value changed (for example the instructed amount)",
+            "Observe the response"
+          ],
+          "expected_result": "The bank responds with 400 Bad Request, does not process the request and no payment is created.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Payment with a modified Risk section is rejected",
+          "type": "negative",
+          "preconditions": [
+            "A domestic payment consent exists with status Authorised and a Risk section",
+            "Valid authorization-code token for the PSU and a valid idempotency key are available"
+          ],
+          "steps": [
+            "Submit POST /domestic-payments with Initiation identical to the consent but with one Risk value changed",
+            "Observe the response"
+          ],
+          "expected_result": "The bank responds with 400 Bad Request, does not process the request and no payment is created.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Payment omitting an optional Initiation field present in the consent is rejected",
+          "type": "boundary",
+          "preconditions": [
+            "A domestic payment consent exists with status Authorised and its Initiation includes an optional field (for example remittance information)",
+            "Valid authorization-code token for the PSU and a valid idempotency key are available"
+          ],
+          "steps": [
+            "Submit POST /domestic-payments with Initiation identical to the consent except that the optional field is omitted, and Risk unchanged",
+            "Observe the response"
+          ],
+          "expected_result": "The bank responds with 400 Bad Request, does not process the request and no payment is created.",
+          "priority": "medium",
+          "assumptions": "'Match' means the sections are identical, so a missing optional field counts as a mismatch."
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3799,
+        "output_tokens": 1360
+      },
+      "latency_seconds": 8.87
+    },
+    {
+      "requirement_id": "REQ-009",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Retrieve execution status of an existing payment",
+          "type": "positive",
+          "preconditions": [
+            "A payment has been created by the PISP from an Authorised consent and its DomesticPaymentId is known",
+            "The PISP holds a valid access token"
+          ],
+          "steps": [
+            "Send GET /domestic-payments/{DomesticPaymentId} with the DomesticPaymentId of the created payment"
+          ],
+          "expected_result": "The request succeeds and the response identifies the payment and carries its current execution status.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Later retrieval returns the latest status of the payment",
+          "type": "status",
+          "preconditions": [
+            "A payment has been created by the PISP and its DomesticPaymentId is known",
+            "A first retrieval has been made and its status recorded"
+          ],
+          "steps": [
+            "Wait until the bank has progressed the payment's processing, or until a status change is otherwise observable",
+            "Send GET /domestic-payments/{DomesticPaymentId} again",
+            "Compare the returned status with the first one and with the bank's current status of the payment"
+          ],
+          "expected_result": "The returned status matches the payment's current (latest) execution status at the bank, not a stale earlier value.",
+          "priority": "medium",
+          "assumptions": "The payment's status can change between retrievals, as REQ-010 allows; if the status has not yet changed, the retrieved status must still equal the current status."
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3779,
+        "output_tokens": 886
+      },
+      "latency_seconds": 7.11
+    },
+    {
+      "requirement_id": "REQ-010",
+      "requirement_status": "Verified",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Status of a created payment is one of the allowed values",
+          "type": "positive",
+          "preconditions": [
+            "A consent exists with status Authorised",
+            "A valid authorization-code token for the PSU and a valid idempotency key are available"
+          ],
+          "steps": [
+            "Submit POST /domestic-payments with Initiation and Risk matching the consent",
+            "Read the payment status in the creation response",
+            "Retrieve the payment with GET /domestic-payments/{DomesticPaymentId} and read its status"
+          ],
+          "expected_result": "The payment is created. The status in both responses is one of Pending, Rejected, AcceptedSettlementInProcess, AcceptedSettlementCompleted, AcceptedWithoutPosting or AcceptedCreditSettlementCompleted. A later lifecycle status at creation is acceptable if the bank processes quickly.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Status progresses only forward through the lifecycle on repeated retrieval",
+          "type": "status",
+          "preconditions": [
+            "A payment has been created and its DomesticPaymentId is known",
+            "A valid client-credentials token is available"
+          ],
+          "steps": [
+            "Retrieve the payment with GET /domestic-payments/{DomesticPaymentId} repeatedly until the status stops changing, recording each status",
+            "Compare the sequence of statuses with the lifecycle order"
+          ],
+          "expected_result": "Every recorded status is an allowed value. The sequence follows the lifecycle: Pending, then AcceptedSettlementInProcess, then AcceptedSettlementCompleted, then AcceptedWithoutPosting or AcceptedCreditSettlementCompleted. Intermediate statuses may be skipped. The status never moves backwards.",
+          "priority": "high",
+          "assumptions": "Statuses may be skipped because the requirement says processing can be very fast."
+        },
+        {
+          "title": "Failed bank check results in Rejected status",
+          "type": "negative",
+          "preconditions": [
+            "A payment has been created that fails one of the bank's checks, for example because of a test scenario the bank provides to trigger a failed check"
+          ],
+          "steps": [
+            "Retrieve the payment with GET /domestic-payments/{DomesticPaymentId}",
+            "Read the status"
+          ],
+          "expected_result": "The payment status is Rejected. The payment does not show any Accepted status after the failed check.",
+          "priority": "medium",
+          "assumptions": "The test environment can trigger a failed check at some stage."
+        },
+        {
+          "title": "Terminal status stays stable once reached",
+          "type": "status",
+          "preconditions": [
+            "A payment has reached AcceptedWithoutPosting, AcceptedCreditSettlementCompleted or Rejected"
+          ],
+          "steps": [
+            "Retrieve the payment with GET /domestic-payments/{DomesticPaymentId}",
+            "Retrieve it again after a further interval"
+          ],
+          "expected_result": "Both retrievals return the same final status, and it does not revert to an earlier lifecycle status.",
+          "priority": "low",
+          "assumptions": "AcceptedWithoutPosting, AcceptedCreditSettlementCompleted and Rejected are treated as end states of the lifecycle."
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 4006,
+        "output_tokens": 1146
+      },
+      "latency_seconds": 8.21
+    },
+    {
+      "requirement_id": "REQ-011",
+      "requirement_status": "Verified",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Create consent over mutual TLS 1.2 with client-credentials token holding payments scope",
+          "type": "positive",
+          "preconditions": [
+            "The PISP has a valid client certificate accepted by the bank",
+            "The PISP holds a valid client-credentials access token with the payments scope",
+            "A valid consent request body and idempotency key are prepared"
+          ],
+          "steps": [
+            "Establish a TLS 1.2 connection presenting the client certificate",
+            "Send POST /domestic-payment-consents with the client-credentials token"
+          ],
+          "expected_result": "The TLS handshake succeeds and the consent request is accepted and the consent is created.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Connection without a client certificate is not accepted",
+          "type": "security",
+          "preconditions": [
+            "The PISP holds a valid client-credentials access token with the payments scope"
+          ],
+          "steps": [
+            "Attempt a TLS 1.2 connection to the API without presenting a client certificate",
+            "If a connection is established, send POST /domestic-payment-consents with the valid token"
+          ],
+          "expected_result": "Mutual authentication fails: the request is not processed and no consent is created.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Create payment with a client-credentials token is rejected",
+          "type": "negative",
+          "preconditions": [
+            "A consent exists with status Authorised",
+            "The PISP holds a valid client-credentials token with the payments scope",
+            "The payment request Initiation and Risk match the consent"
+          ],
+          "steps": [
+            "Send POST /domestic-payments over mutual TLS 1.2 using the client-credentials token"
+          ],
+          "expected_result": "The request is rejected because the token is not an authorization-code token tied to the PSU, and no payment is created.",
+          "priority": "high",
+          "assumptions": "The consent is Authorised and the request is otherwise valid, so the token type is the only reason for rejection."
+        },
+        {
+          "title": "Funds confirmation with a client-credentials token is rejected",
+          "type": "negative",
+          "preconditions": [
+            "A consent exists with status Authorised",
+            "The PISP holds a valid client-credentials token with the payments scope"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId}/funds-confirmation over mutual TLS 1.2 using the client-credentials token"
+          ],
+          "expected_result": "The request is rejected because the token is not an authorization-code token tied to the PSU, and no FundsAvailable result is returned.",
+          "priority": "medium",
+          "assumptions": "The consent is Authorised so the token type is the only reason for rejection."
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3822,
+        "output_tokens": 1710
+      },
+      "latency_seconds": 12.45
+    },
+    {
+      "requirement_id": "REQ-012",
+      "requirement_status": "Verified",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "Core idempotency behaviour is observable, but the response to a reused key with a changed body is not defined (the bank only 'may' treat it as fraudulent, with no status or error code). Behaviour for a missing key and for the exact 24-hour boundary is also not detailed.",
+        "missing_information": [
+          "Response status code and error code when a key is reused with a changed request body",
+          "What 'treat the request as fraudulent' means in observable terms",
+          "Whether the 24-hour window is measured from first receipt and how the boundary is handled",
+          "Expected response when the key is used only to poll a resource's status"
+        ],
+        "confidence": "medium",
+        "ambiguity_kind": "incomplete"
+      },
+      "test_cases": [
+        {
+          "title": "Key longer than 40 characters is rejected",
+          "type": "negative",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A valid consent request body is prepared"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with an x-idempotency-key of 41 characters and the valid body"
+          ],
+          "expected_result": "The request is rejected with 400 Bad Request and no consent is created.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Key of exactly 40 characters is accepted",
+          "type": "boundary",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A valid consent request body is prepared"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with an x-idempotency-key of exactly 40 characters and the valid body"
+          ],
+          "expected_result": "The key is not rejected for length and the consent is created.",
+          "priority": "medium",
+          "assumptions": "The success response for a first-time create is not stated in the list, so only absence of the length rejection and creation of the consent are checked."
+        },
+        {
+          "title": "Replay with same key and same body within 24 hours returns existing resource",
+          "type": "positive",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A consent was created less than 24 hours ago by the same TPP using a known x-idempotency-key"
+          ],
+          "steps": [
+            "Resend POST /domestic-payment-consents with the same x-idempotency-key and identical body",
+            "Check the response and the set of consents held for the TPP"
+          ],
+          "expected_result": "No new consent is created. The response is HTTP 201 Created and carries the current status of the existing consent, with the same ConsentId as the original.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Reused key with a changed body does not modify the existing resource",
+          "type": "negative",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A consent was created less than 24 hours ago by the same TPP using a known x-idempotency-key"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with the same x-idempotency-key but a modified body (for example a different amount)",
+            "Retrieve the original consent with GET /domestic-payment-consents/{ConsentId}"
+          ],
+          "expected_result": "No new consent is created and the original consent is unchanged from its initial content. The request is not processed as a normal successful creation of a new resource.",
+          "priority": "high",
+          "assumptions": "The exact response code for this case is not specified, so only that the existing resource is unmodified and no new resource is created is verified."
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous"
+      ],
+      "usage": {
+        "input_tokens": 3913,
+        "output_tokens": 1677
+      },
+      "latency_seconds": 12.27
+    },
+    {
+      "requirement_id": "REQ-013",
+      "requirement_status": "Verified",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Request without access token is rejected with 401",
+          "type": "negative",
+          "preconditions": [
+            "A valid consent exists for the TPP",
+            "TLS 1.2 mutual authentication connection is established"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} with no access token",
+            "Observe the response"
+          ],
+          "expected_result": "The request is rejected with 401 Unauthorized and the consent data is not returned.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Request with invalid access token is rejected with 401",
+          "type": "security",
+          "preconditions": [
+            "A valid consent exists for the TPP",
+            "TLS 1.2 mutual authentication connection is established"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} with a malformed or unrecognised access token",
+            "Observe the response"
+          ],
+          "expected_result": "The request is rejected with 401 Unauthorized and the consent data is not returned.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Request with expired access token gets 401 without error body",
+          "type": "negative",
+          "preconditions": [
+            "A valid consent exists for the TPP",
+            "The TPP holds an access token that has expired"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} using the expired token",
+            "Observe the response status and body"
+          ],
+          "expected_result": "The request is rejected with 401 Unauthorized and the response has no error body.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Token with wrong scope is rejected with 403",
+          "type": "security",
+          "preconditions": [
+            "A valid consent exists for the TPP",
+            "The TPP holds a valid, unexpired token that lacks the payments scope"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} using the token with the wrong scope",
+            "Observe the response"
+          ],
+          "expected_result": "The request is rejected with 403 Forbidden and the consent data is not returned.",
+          "priority": "high",
+          "assumptions": null
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3824,
+        "output_tokens": 779
+      },
+      "latency_seconds": 5.33
+    },
+    {
+      "requirement_id": "REQ-014",
+      "requirement_status": "Verified",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Missing mandatory field returns 400 with Field.Missing error and Path",
+          "type": "negative",
+          "preconditions": [
+            "PISP holds a valid client-credentials access token with the payments scope",
+            "A valid x-idempotency-key is available"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with an otherwise valid body but without Data.Initiation.InstructionIdentification",
+            "Inspect the HTTP status and response body"
+          ],
+          "expected_result": "The request is rejected with 400 Bad Request and no consent is created. The body follows the Open Banking error structure: Code and Message are present, Errors is present, and the Errors entry has ErrorCode UK.OBIE.Field.Missing, a Message, and Path set to Data.Initiation.InstructionIdentification.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Malformed request body returns 400 with error structure",
+          "type": "negative",
+          "preconditions": [
+            "PISP holds a valid client-credentials access token with the payments scope",
+            "A valid x-idempotency-key is available"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with a body that is not valid JSON",
+            "Inspect the HTTP status and response body"
+          ],
+          "expected_result": "The request is rejected with 400 Bad Request and no consent is created. The body contains Code, Message and Errors, and each Errors entry contains ErrorCode and Message.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Unknown resource id returns 400 not 404",
+          "type": "negative",
+          "preconditions": [
+            "PISP holds a valid client-credentials access token with the payments scope",
+            "The ConsentId used does not exist at the bank"
+          ],
+          "steps": [
+            "Send GET /domestic-payment-consents/{ConsentId} using the non-existent ConsentId",
+            "Inspect the HTTP status and response body"
+          ],
+          "expected_result": "The response is 400 Bad Request, not 404 Not Found. The body follows the Open Banking error structure with Code, Message and Errors, and each Errors entry has ErrorCode and Message.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Missing required header field returns 400 with error structure",
+          "type": "negative",
+          "preconditions": [
+            "PISP holds a valid client-credentials access token with the payments scope",
+            "A valid consent request body is prepared"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with a valid body but without the x-idempotency-key header",
+            "Inspect the HTTP status and response body"
+          ],
+          "expected_result": "The request is rejected with 400 Bad Request and no consent is created. The body contains Code, Message and Errors, with each Errors entry containing ErrorCode and Message.",
+          "priority": "medium",
+          "assumptions": "Only the generic error structure and 400 status are checked; the specific error code is not asserted because it is unconfirmed (REQ-018)."
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3946,
+        "output_tokens": 1585
+      },
+      "latency_seconds": 11.07
+    },
+    {
+      "requirement_id": "REQ-015",
+      "requirement_status": "Seen",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "medium",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Consent with instructed amount in GBP is accepted",
+          "type": "positive",
+          "preconditions": [
+            "PISP has a valid client-credentials access token with the payments scope",
+            "Request includes a valid x-idempotency-key and all mandatory initiation fields"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with the instructed amount Currency set to GBP and a valid Amount",
+            "Inspect the response"
+          ],
+          "expected_result": "The consent is created successfully and the instructed amount is held in GBP.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Consent with instructed amount in a non-GBP currency is rejected",
+          "type": "negative",
+          "preconditions": [
+            "PISP has a valid client-credentials access token with the payments scope",
+            "Request includes a valid x-idempotency-key and otherwise valid initiation fields"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with the instructed amount Currency set to a non-GBP code (for example EUR)",
+            "Inspect the response and check that no consent exists for the request"
+          ],
+          "expected_result": "The request is rejected as an error response and no consent is created.",
+          "priority": "high",
+          "assumptions": "Non-GBP amounts are rejected rather than converted or ignored; the exact error code and HTTP status are not stated for this rule, so only rejection and no resource creation are checked."
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3752,
+        "output_tokens": 953
+      },
+      "latency_seconds": 6.96
+    },
+    {
+      "requirement_id": "REQ-016",
+      "requirement_status": "Verified",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Consent with only mandatory fields is accepted",
+          "type": "positive",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A unique x-idempotency-key is available"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with an initiation payload containing only InstructionIdentification, EndToEndIdentification, instructed Amount and Currency (GBP), and creditor account SchemeName, Identification and Name",
+            "Omit DebtorAccount, LocalInstrument, creditor postal address and remittance information"
+          ],
+          "expected_result": "The consent request is accepted and a consent is created; omission of the optional fields does not cause a rejection.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Missing top-level mandatory field is rejected",
+          "type": "negative",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A unique x-idempotency-key is available"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with a otherwise valid payload but without InstructionIdentification"
+          ],
+          "expected_result": "The request is rejected immediately in the response with 400 Bad Request and an error identifying the missing field (UK.OBIE.Field.Missing with Path Data.Initiation.InstructionIdentification); no consent is created.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Missing nested mandatory field of creditor account is rejected",
+          "type": "negative",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A unique x-idempotency-key is available"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with an otherwise valid payload where the creditor account has SchemeName and Identification but no Name"
+          ],
+          "expected_result": "The request is rejected immediately with 400 Bad Request and an error indicating the missing creditor account Name; no consent is created.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Missing Currency in instructed amount is rejected",
+          "type": "negative",
+          "preconditions": [
+            "PISP holds a valid client-credentials token with the payments scope",
+            "A unique x-idempotency-key is available"
+          ],
+          "steps": [
+            "Send POST /domestic-payment-consents with an otherwise valid payload where the instructed amount contains Amount but no Currency"
+          ],
+          "expected_result": "The request is rejected immediately with 400 Bad Request and an error indicating the missing Currency; no consent is created.",
+          "priority": "medium",
+          "assumptions": null
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3866,
+        "output_tokens": 1490
+      },
+      "latency_seconds": 10.26
+    },
+    {
+      "requirement_id": "REQ-017",
+      "requirement_status": "Verified",
+      "assessment": {
+        "is_ambiguous": false,
+        "ambiguity_issue": null,
+        "missing_information": [],
+        "confidence": "high",
+        "ambiguity_kind": "none"
+      },
+      "test_cases": [
+        {
+          "title": "Newly created consent has status AwaitingAuthorisation",
+          "type": "status",
+          "preconditions": [
+            "PISP has a valid client-credentials token with payments scope",
+            "A valid consent request payload is available"
+          ],
+          "steps": [
+            "Create a domestic payment consent with POST /domestic-payment-consents",
+            "Retrieve the consent with GET /domestic-payment-consents/{ConsentId}"
+          ],
+          "expected_result": "The consent is created and its status is AwaitingAuthorisation.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Consent becomes Authorised after PSU authorises it",
+          "type": "status",
+          "preconditions": [
+            "A consent exists with status AwaitingAuthorisation"
+          ],
+          "steps": [
+            "PSU successfully authorises the consent with the bank (strong customer authentication)",
+            "Retrieve the consent with GET /domestic-payment-consents/{ConsentId}"
+          ],
+          "expected_result": "The consent status is Authorised.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Consent becomes Rejected when PSU rejects it",
+          "type": "status",
+          "preconditions": [
+            "A consent exists with status AwaitingAuthorisation"
+          ],
+          "steps": [
+            "PSU rejects the consent at the bank",
+            "Retrieve the consent with GET /domestic-payment-consents/{ConsentId}"
+          ],
+          "expected_result": "The consent status is Rejected.",
+          "priority": "high",
+          "assumptions": null
+        },
+        {
+          "title": "Consent stays AwaitingAuthorisation when PSU authentication fails",
+          "type": "negative",
+          "preconditions": [
+            "A consent exists with status AwaitingAuthorisation"
+          ],
+          "steps": [
+            "PSU attempts to authorise the consent but fails to authenticate successfully",
+            "Retrieve the consent with GET /domestic-payment-consents/{ConsentId}"
+          ],
+          "expected_result": "The consent status remains AwaitingAuthorisation.",
+          "priority": "medium",
+          "assumptions": null
+        }
+      ],
+      "discarded_test_cases": [],
+      "needs_human_review": false,
+      "review_reasons": [],
+      "usage": {
+        "input_tokens": 3853,
+        "output_tokens": 775
+      },
+      "latency_seconds": 5.51
+    },
+    {
+      "requirement_id": "REQ-018",
+      "requirement_status": "Verify",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement lists specific UK.OBIE error codes, but states they come from older versions of the error-codes appendix and have not been confirmed for v3.1.10. The expected codes may therefore differ in the target version. The listed codes are also not tied to specific endpoints or to the full set of required headers.",
+        "missing_information": [
+          "Confirmation that Header.Missing, Resource.NotFound, Resource.ConsentMismatch and UnexpectedError are valid for v3.1.10",
+          "Replacement codes if any of these are not valid in v3.1.10",
+          "Which headers count as required for each endpoint, beyond x-idempotency-key",
+          "Whether the error code appears in the top-level Code, in Errors[].ErrorCode, or in both"
+        ],
+        "confidence": "medium",
+        "ambiguity_kind": "incomplete"
+      },
+      "test_cases": [],
+      "discarded_test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous",
+        "source requirement not yet verified against the official spec"
+      ],
+      "usage": {
+        "input_tokens": 3871,
+        "output_tokens": 981
+      },
+      "latency_seconds": 8.22
+    },
+    {
+      "requirement_id": "SYN-001",
+      "requirement_status": "Synthetic",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The term 'quickly' is undefined: no response-time threshold, percentile, load conditions or measurement point is given anywhere in the requirement list, so no observable pass/fail result can be written.",
+        "missing_information": [
+          "Maximum acceptable response time for payment status requests",
+          "Measurement basis (e.g. average or percentile, measurement point)",
+          "Load or concurrency conditions under which the time applies"
+        ],
+        "confidence": "high",
+        "ambiguity_kind": "vague"
+      },
+      "test_cases": [],
+      "discarded_test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous"
+      ],
+      "usage": {
+        "input_tokens": 3753,
+        "output_tokens": 276
+      },
+      "latency_seconds": 2.98
+    },
+    {
+      "requirement_id": "SYN-002",
+      "requirement_status": "Synthetic",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The terms 'large' and 'additional checks' are undefined, and 'may require' gives no condition under which checks apply. No threshold, kind of check, or observable pass/fail outcome is stated in the requirement list, so no test can be written without inventing an interpretation.",
+        "missing_information": [
+          "Definition or threshold of a 'large' payment",
+          "What the 'additional checks' are",
+          "When checks are mandatory versus optional ('may require')",
+          "Observable outcome when additional checks pass or fail (status, error code, response)"
+        ],
+        "confidence": "high",
+        "ambiguity_kind": "vague"
+      },
+      "test_cases": [],
+      "discarded_test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous"
+      ],
+      "usage": {
+        "input_tokens": 3748,
+        "output_tokens": 313
+      },
+      "latency_seconds": 3.5
+    },
+    {
+      "requirement_id": "SYN-003",
+      "requirement_status": "Synthetic",
+      "assessment": {
+        "is_ambiguous": true,
+        "ambiguity_issue": "The requirement does not define what counts as a 'repeated failure' (which failures, how many, in what period) or what 'appropriately' means (e.g. blocking, throttling, error response, alerting). No observable pass/fail result can be written without inventing an interpretation. The requirement list covers idempotent retries (REQ-012), error responses (REQ-014) and consent status on failed authentication (REQ-017), but none defines handling of repeated failures.",
+        "missing_information": [
+          "Definition of 'failure' (authentication, validation, payment, server-side)",
+          "Threshold for 'repeated' (number of failures and time window)",
+          "Expected bank behaviour on repeated failures (e.g. lockout, rate limiting, error code, status change)",
+          "Scope of the behaviour (per PSU, per TPP, per consent or per payment)"
+        ],
+        "confidence": "high",
+        "ambiguity_kind": "vague"
+      },
+      "test_cases": [],
+      "discarded_test_cases": [],
+      "needs_human_review": true,
+      "review_reasons": [
+        "model flagged requirement as ambiguous"
+      ],
+      "usage": {
+        "input_tokens": 3753,
+        "output_tokens": 416
+      },
+      "latency_seconds": 4.33
+    }
+  ],
+  "errors": []
+}
