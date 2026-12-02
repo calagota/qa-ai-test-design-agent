@@ -1,0 +1,1026 @@
+[
+  {
+    "file": "run_20261201T072124Z.json",
+    "requirements_source": "file data/specs/archive/requirements_initial_2026-12-01.md",
+    "basic": {
+      "prompt_version": "v1.4",
+      "model": "claude-sonnet-5-5",
+      "requirements_attempted": 18,
+      "api_errors": 0,
+      "generated_test_cases": 49,
+      "golden_cases_total": 46,
+      "golden_cases_resolved": 45,
+      "golden_cases_unresolved": 1,
+      "requirement_coverage_resolved_pct": 88.2,
+      "requirement_coverage_all_pct": 88.2,
+      "requirements_without_cases": [
+        "REQ-016",
+        "REQ-017"
+      ],
+      "synthetic_probes_detected": "3/3",
+      "synthetic_probes_flagged": "3/3",
+      "cases_discarded_by_guard": 0,
+      "seen_requirements_flagged_ambiguous_pct": 0.0,
+      "flagged_for_review_pct": 55.6,
+      "cases_with_assumptions_pct": 51.0,
+      "cases_with_invented_http_codes": 0,
+      "invented_http_code_detail": [],
+      "near_duplicate_cases": 4,
+      "near_duplicate_rate_pct": 8.2,
+      "near_duplicate_detail": [
+        {
+          "id": "REQ-003#3",
+          "similar_to": "REQ-003#2",
+          "title": "Reference longer than the maximum length is rejected"
+        },
+        {
+          "id": "REQ-006#2",
+          "similar_to": "REQ-004#3",
+          "title": "Funds confirmation for a non-existent ConsentId is rejected"
+        },
+        {
+          "id": "REQ-007#2",
+          "similar_to": "REQ-006#3",
+          "title": "Submit payment for a consent not yet authorised by the PSU"
+        },
+        {
+          "id": "REQ-015#3",
+          "similar_to": "REQ-015#2",
+          "title": "Payment submission with non-GBP currency is rejected"
+        }
+      ],
+      "max_cases_for_one_requirement": 4,
+      "input_tokens": 45592,
+      "output_tokens": 15162,
+      "total_latency_seconds": 124.9,
+      "avg_latency_seconds": 6.9,
+      "output_tokens_per_test_case": 309.4
+    },
+    "judge": {
+      "judge_model": "claude-opus-5-5",
+      "golden_cases_judged": 45,
+      "golden_covered_pct": 24.4,
+      "golden_covered_or_partial_pct": 84.4,
+      "golden_not_covered": [
+        "GS-034",
+        "GS-036",
+        "GS-040",
+        "GS-041",
+        "GS-042",
+        "GS-043",
+        "GS-045"
+      ],
+      "generated_cases_judged": 49,
+      "unsupported_detail_rate_pct": 14.3,
+      "unsupported_cases": [
+        {
+          "case_id": "REQ-008#2",
+          "label": "invents_specifics",
+          "reason": "It assumes a mismatch is rejected and no payment is created, but REQ-008 says mismatch handling still has to be confirmed."
+        },
+        {
+          "case_id": "REQ-008#3",
+          "label": "invents_specifics",
+          "reason": "It assumes a creditor mismatch is rejected, but REQ-008 says mismatch handling is still unconfirmed."
+        },
+        {
+          "case_id": "REQ-008#4",
+          "label": "invents_specifics",
+          "reason": "It assumes a Reference mismatch is rejected, but REQ-008 says mismatch handling is still unconfirmed."
+        },
+        {
+          "case_id": "REQ-010#3",
+          "label": "invents_specifics",
+          "reason": "It assumes final states that never change, which the list does not define, and it never checks that the first status was final."
+        },
+        {
+          "case_id": "REQ-012#1",
+          "label": "invents_specifics",
+          "reason": "It assumes duplicates are detected by an idempotency identifier, but REQ-012 says the mechanism must still be confirmed."
+        },
+        {
+          "case_id": "REQ-012#3",
+          "label": "invents_specifics",
+          "reason": "It assumes an idempotency identifier and a one-payment-per-consent rule, neither of which is stated, and its expected result conflicts with its own title."
+        },
+        {
+          "case_id": "REQ-015#3",
+          "label": "invents_specifics",
+          "reason": "Changing the currency at submission is a consent mismatch, and REQ-008 says mismatch handling must be confirmed, so asserting rejection is unsupported."
+        }
+      ],
+      "judge_errors": [],
+      "verdicts": [
+        {
+          "golden": "GS-001",
+          "requirement_id": "REQ-001",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-001#1",
+            "REQ-002#1"
+          ],
+          "reason": "REQ-001#1 sends the same valid creation request and checks that a ConsentId comes back. It does not check that the response is HTTP 201 Created. It also does not check that the consent status is AwaitingAuthorisation, which is a key part of the golden case's expected result. REQ-002#1 covers creating a consent for a single GBP payment, but it is just as vague about the expected result."
+        },
+        {
+          "golden": "GS-002",
+          "requirement_id": "REQ-007",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-007#2",
+            "REQ-005#2",
+            "REQ-013#3"
+          ],
+          "reason": "REQ-007#2 tests the same thing: it submits a payment against a consent the PSU has not yet authorised and expects the request to be rejected with an error and no payment to be created. The setup and expected outcome match the golden case. REQ-005#2 and REQ-013#3 check the same intent."
+        },
+        {
+          "golden": "GS-003",
+          "requirement_id": "REQ-009",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-009#1",
+            "REQ-007#4"
+          ],
+          "reason": "REQ-009#1 retrieves the status of an existing submitted domestic payment and expects its current execution status. That matches the golden case's setup and expected outcome. REQ-007#4 also retrieves a submitted payment and expects its latest execution status to be returned."
+        },
+        {
+          "golden": "GS-004",
+          "requirement_id": "REQ-002",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-004#2",
+            "REQ-001#2",
+            "REQ-002#1"
+          ],
+          "reason": "REQ-004#2 has the same setup and check as the golden case. It creates a consent, retrieves it by ConsentId and compares the returned initiation with the values submitted at creation, so it would catch a mismatch in amount, currency, creditor or debtor. REQ-001#2 makes the same retrieve-and-compare check. REQ-002#1 adds the condition that the initiation describes one GBP payment from the debtor account to the creditor. None of these cases names every field the golden case lists, but together they match its intent."
+        },
+        {
+          "golden": "GS-005",
+          "requirement_id": "REQ-007",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-007#1",
+            "REQ-007#4",
+            "REQ-005#1"
+          ],
+          "reason": "REQ-007#1 has the same setup (a consent the PSU has authorised), the same step (submit the payment) and the same core outcome: a domestic payment is created with an identifier. REQ-007#1 does not check the initial status in the creation response. REQ-007#4 does check that the created payment returns its execution status after submission. Together they cover the golden case's intent."
+        },
+        {
+          "golden": "GS-006",
+          "requirement_id": "REQ-016",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-002#3",
+            "REQ-001#3",
+            "REQ-014#1"
+          ],
+          "reason": "No generated case leaves out the instructed amount. The closest ones are in the same area: REQ-002#3 leaves out the creditor, REQ-001#3 leaves out the whole initiation, and REQ-014#1 checks the general error structure. None of them expects 400 Bad Request, the UK.OBIE.Field.Missing code, or a Path pointing to the missing amount field. They only expect a generic rejection, so they would not catch a wrong error code or path for a missing amount."
+        },
+        {
+          "golden": "GS-007",
+          "requirement_id": "REQ-004",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-004#1",
+            "REQ-004#2"
+          ],
+          "reason": "REQ-004#1 and #2 send the same request as the golden case: GET the consent using an existing ConsentId. They check that the right consent is returned and that the initiation details and ConsentId match. Neither one checks that the consent's status is present in the response, which is a key part of the golden expected result. A defect where the status is missing would not be caught."
+        },
+        {
+          "golden": "GS-008",
+          "requirement_id": "REQ-004",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-004#3"
+          ],
+          "reason": "REQ-004#3 uses the same setup: it retrieves a consent with a ConsentId that doesn't exist and expects a rejection with no consent data returned. It only expects \"an error response\", though. The golden case specifically requires 400 Bad Request and not 404, and that specific status code is the key condition. The generated case would also pass with a 404, so it would miss that defect. It also doesn't check that no consent is created or changed."
+        },
+        {
+          "golden": "GS-009",
+          "requirement_id": "REQ-016",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-002#3"
+          ],
+          "reason": "REQ-002#3 sends a consent request with no creditor and expects it to be rejected with no consent created, so the scenario matches. It does not check the key specifics: a 400 status, the UK.OBIE.Field.Missing error code, or a Path pointing to the missing creditor account field. REQ-014#1 only checks the general error structure."
+        },
+        {
+          "golden": "GS-010",
+          "requirement_id": "REQ-011",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-013#1"
+          ],
+          "reason": "REQ-013#1 has the same setup as the golden case: a consent-creation request sent with no access token, where no consent should be created. However, it only expects a generic \"error response\" and does not require 401 Unauthorized. A wrong status code such as 400 or 403 would still pass, so it is less specific than the golden case."
+        },
+        {
+          "golden": "GS-011",
+          "requirement_id": "REQ-011",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-013#2",
+            "REQ-013#1"
+          ],
+          "reason": "REQ-013#2 (invalid token) and REQ-013#1 (missing token) test the same area: rejecting bad tokens on consent creation. Neither one uses an expired token, which is the key condition here. They also don't check for a 401 status or that the response has no error body. REQ-013#2 even expects an error response body, which contradicts the golden case. Neither one would reliably catch a defect where expired tokens are still accepted."
+        },
+        {
+          "golden": "GS-012",
+          "requirement_id": "REQ-011",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-011#3"
+          ],
+          "reason": "REQ-011#3 has the same setup as the golden case: a valid token that lacks the payments scope is used to create a consent. It expects the request to be rejected as not permitted for this token, with no consent created. That matches the golden case's 403 Forbidden and no-resource-created outcome. It does not name the 403 status code, but \"not permitted\" is the meaning of 403 Forbidden, so it would catch the same defect."
+        },
+        {
+          "golden": "GS-013",
+          "requirement_id": "REQ-015",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-015#2"
+          ],
+          "reason": "REQ-015#2 tests the same thing as the golden case. It sends a consent creation request with a non-GBP currency and expects the request to be rejected with an error and no consent to be created. It says \"error\" rather than \"client error\", but the intent and the setup are the same."
+        },
+        {
+          "golden": "GS-014",
+          "requirement_id": "REQ-005",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-005#1"
+          ],
+          "reason": "REQ-005#1 covers PSU authorisation with SCA, but it only checks that a later payment submission succeeds. It never retrieves the consent with GET /domestic-payment-consents/{ConsentId} or checks that the status is Authorised. The REQ-004 cases retrieve a consent but don't check its authorisation status. So a defect where the consent status isn't updated to Authorised would not be caught."
+        },
+        {
+          "golden": "GS-015",
+          "requirement_id": "REQ-005",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-005#3",
+            "REQ-005#2",
+            "REQ-007#2"
+          ],
+          "reason": "The generated cases cover submitting a payment against a consent that is not authorised, either before authorisation or after SCA is not completed. None of them sets up a consent the PSU actively rejected, so its status is never Rejected. That is a different consent state from AwaitingAuthorisation or an abandoned SCA. The generated cases also only expect a generic error, not a client error."
+        },
+        {
+          "golden": "GS-016",
+          "requirement_id": "REQ-009",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-009#3"
+          ],
+          "reason": "REQ-009#3 has the same setup: it requests the status of a DomesticPaymentId that does not exist, and it also expects no payment data back. But it only expects \"an error response\". The golden case requires exactly 400 Bad Request and says it must not be 404. That status code is the key point of the golden case. The generated case would still pass if the API returned 404, so it would not catch that defect."
+        },
+        {
+          "golden": "GS-017",
+          "requirement_id": "REQ-007",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-007#3"
+          ],
+          "reason": "REQ-007#3 tests the same thing: a POST /domestic-payments that references a ConsentId that does not exist. It expects the request to be rejected with an error and no payment to be created. One weakness: the golden case requires a client error, while the generated case only says \"an error\". The setup, action and main checks still match."
+        },
+        {
+          "golden": "GS-018",
+          "requirement_id": "REQ-003",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-003#1",
+            "REQ-003#2"
+          ],
+          "reason": "The golden case checks that an InstructionIdentification of exactly 35 characters is accepted. REQ-003#1 only checks that some valid value is accepted, with no length at the limit. REQ-003#2 checks a value over the maximum and expects it to be rejected. Neither one checks acceptance at the exact limit, so an off-by-one bug that wrongly rejects 35 characters would go unnoticed."
+        },
+        {
+          "golden": "GS-019",
+          "requirement_id": "REQ-003",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-003#2"
+          ],
+          "reason": "REQ-003#2 covers the same area: an over-length InstructionIdentification is rejected and no consent is created. However, it does not test the exact boundary of 36 characters, one over the confirmed maximum of 35. Any value longer than the maximum would satisfy it, so it could miss an off-by-one defect. It also does not require a 400 Bad Request or an error that identifies InstructionIdentification."
+        },
+        {
+          "golden": "GS-020",
+          "requirement_id": "REQ-003",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-003#1",
+            "REQ-003#3"
+          ],
+          "reason": "No generated case sends a Reference of exactly 35 characters, which is the maximum length, and checks that it is accepted. REQ-003#1 checks that a valid Reference is accepted, but it does not require the maximum length. REQ-003#3 checks that a Reference over the maximum is rejected, which is the other side of the boundary. Neither would catch an off-by-one bug that wrongly rejects a 35-character Reference."
+        },
+        {
+          "golden": "GS-021",
+          "requirement_id": "REQ-003",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-003#3"
+          ],
+          "reason": "REQ-003#3 tests that an over-length Reference is rejected and that no consent is created. However, it does not test the exact boundary: it never says the Reference is 36 characters, one over the 35 maximum. A much longer value would pass this test while an off-by-one defect at 36 characters went undetected. It also does not require a 400 Bad Request or an error that names the Reference field."
+        },
+        {
+          "golden": "GS-022",
+          "requirement_id": "REQ-003",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-003#4"
+          ],
+          "reason": "REQ-003#4 is a general check that a field with an invalid format is rejected with no consent created. It does not target the amount field or the decimal-place limit (6 places when the schema allows 5). It also does not expect a 400 status or an error that names the amount. It covers the same area but misses the key boundary condition."
+        },
+        {
+          "golden": "GS-024",
+          "requirement_id": "REQ-006",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-006#1"
+          ],
+          "reason": "REQ-006#1 calls funds confirmation on an authorised consent, but it only checks that some funds availability result comes back. It never sets up sufficient funds in the debtor account and never checks that FundsAvailable is true, so a wrong \"false\" result would still pass."
+        },
+        {
+          "golden": "GS-025",
+          "requirement_id": "REQ-006",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-006#1"
+          ],
+          "reason": "REQ-006#1 calls funds confirmation on an authorised consent, but it only checks that some funds availability result comes back. It never sets up a debtor account without enough funds, and it never checks that FundsAvailable is false. That means it would not catch a bug where the system always says funds are available. No other generated case covers insufficient funds."
+        },
+        {
+          "golden": "GS-026",
+          "requirement_id": "REQ-006",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-006#3"
+          ],
+          "reason": "REQ-006#3 covers the same idea: funds confirmation requested for a consent whose status doesn't allow it. It falls short in two ways. First, it uses a consent awaiting PSU authorisation, not a Rejected one. Second, its expected result doesn't commit to an outcome: it accepts either a funds result or a rejection. It doesn't require 400 Bad Request or the UK.OBIE.Resource.InvalidConsentStatus error code, so it would not reliably catch the defect the golden case targets."
+        },
+        {
+          "golden": "GS-027",
+          "requirement_id": "REQ-008",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-008#2"
+          ],
+          "reason": "REQ-008#2 has the same setup as the golden case: a payment is submitted against an authorised consent with an amount that differs from the consent. It also expects the same result: the request is rejected and no payment is created. It does not name 400 Bad Request, but it would still catch the main defect, which is the bank accepting a payment whose amount does not match."
+        },
+        {
+          "golden": "GS-028",
+          "requirement_id": "REQ-008",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-008#3"
+          ],
+          "reason": "REQ-008#3 has the same setup as the golden case: an authorised consent, then a payment submitted with a different creditor account. It also expects the same core outcome: the request is rejected and no payment is created. It does not name the 400 Bad Request status code, so it is a little less specific. Even so, it would catch the main defect of accepting a payment that doesn't match the consent."
+        },
+        {
+          "golden": "GS-029",
+          "requirement_id": "REQ-010",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-010#1",
+            "REQ-007#1"
+          ],
+          "reason": "REQ-010#1 checks that a newly submitted payment's status belongs to the defined set of payment states. That is the core intent of the golden case and would catch an invalid initial status. It does not say HTTP 201 and does not list the statuses. Payment creation itself is covered by REQ-007#1, so the setup and expected outcome are close enough to count as covered."
+        },
+        {
+          "golden": "GS-030",
+          "requirement_id": "REQ-010",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-010#2"
+          ],
+          "reason": "REQ-010#2 checks that each observed status is a defined state and that each change is an allowed transition, which roughly covers the golden case's forward-only check. It is less specific, though. It does not name the lifecycle order (Pending \u2192 AcceptedSettlementInProcess \u2192 AcceptedSettlementCompleted \u2192 final status). It does not say intermediate statuses may be skipped. Most importantly, it does not require the payment to finish in a successful final status (AcceptedWithoutPosting or AcceptedCreditSettlementCompleted) within the polling window."
+        },
+        {
+          "golden": "GS-031",
+          "requirement_id": "REQ-010",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-010#3"
+          ],
+          "reason": "REQ-010#3 checks the same thing: a payment in a final status keeps that status when retrieved again later. But it only says \"a final status\". It doesn't name the end of the success lifecycle, AcceptedCreditSettlementCompleted, which is the golden case's key precondition. It also doesn't include repeated retrieval over a set window (60 seconds). Because it could be run against a different final state, such as a rejected payment, it is less specific than the golden case."
+        },
+        {
+          "golden": "GS-032",
+          "requirement_id": "REQ-012",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-012#1",
+            "REQ-012#2"
+          ],
+          "reason": "REQ-012#1 checks that a duplicate submission does not create a second payment. REQ-012#2 says the response either refers to the original payment or is rejected. Neither case uses the x-idempotency-key header with the same key K, and neither mentions the 24-hour window. Neither requires an HTTP 201 response that returns the existing payment with the same DomesticPaymentId and its current status. Because #2 also allows a rejection, it would pass even if the API got the defined idempotent response wrong."
+        },
+        {
+          "golden": "GS-033",
+          "requirement_id": "REQ-012",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-012#3"
+          ],
+          "reason": "REQ-012#3 sends a different payment request on the same consent and expects no additional payment to be created. It never says the request reuses the same x-idempotency-key K, which is the key condition in the golden case. It also does not check that the existing payment stays unchanged. REQ-012#1 and #2 test identical duplicate requests, not a different payload."
+        },
+        {
+          "golden": "GS-034",
+          "requirement_id": "REQ-012",
+          "verdict": "not_covered",
+          "matched_ids": [],
+          "reason": "The golden case sends a payment submission with the x-idempotency-key header left out and expects 400 Bad Request with no payment created. The generated REQ-012 cases only check duplicate submissions and repeated requests on the same consent. None of them leaves out the idempotency header or checks that a missing required header is rejected with 400."
+        },
+        {
+          "golden": "GS-035",
+          "requirement_id": "REQ-013",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-013#1"
+          ],
+          "reason": "REQ-013#1 tests a request sent with no access token, but it targets consent creation (\"no consent is created\"), not payment submission on POST /domestic-payments with an already-authorised consent. It also expects only a generic error, not 401 Unauthorized. The missing-token check on the payment endpoint, and the \"no payment resource created\" outcome, are not tested specifically."
+        },
+        {
+          "golden": "GS-036",
+          "requirement_id": "REQ-013",
+          "verdict": "not_covered",
+          "matched_ids": [],
+          "reason": "None of the generated cases has one PISP try to get a consent that another PISP created. The closest REQ-013 cases test a missing token, an invalid token, and an unauthorised consent. REQ-004#3 tests a ConsentId that doesn't exist. None of them would catch a missing ownership check that lets PISP B read PISP A's consent, or confirm the 403 Forbidden response."
+        },
+        {
+          "golden": "GS-037",
+          "requirement_id": "REQ-014",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-014#1",
+            "REQ-014#2"
+          ],
+          "reason": "REQ-014#1 triggers a client error and checks that the response follows the \"documented standard error response structure\", so it targets the same area as the golden case. It never names the required fields, though: Code, Message and Errors, with an ErrorCode and Message in each Errors entry, and Id, Path and Url as optional. Because those field checks are missing, it is clearly less specific than the golden case."
+        },
+        {
+          "golden": "GS-038",
+          "requirement_id": "REQ-014",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-014#1"
+          ],
+          "reason": "REQ-014#1 sends a request that should fail on consent creation. It expects a rejection that is reported as a client error, not a server-side failure, and expects no consent to be created. That would catch the same defect as the golden case: invalid input coming back as a 5xx error. It does not name 400 exactly, but it does check for a client-error response, which is the class the golden case cares about."
+        },
+        {
+          "golden": "GS-039",
+          "requirement_id": "REQ-008",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-008#2",
+            "REQ-008#3",
+            "REQ-008#4"
+          ],
+          "reason": "The generated cases check that a payment is rejected when it doesn't match the consent, but only for Initiation fields: amount, creditor account and reference. None changes the Risk section, which is the key condition in the golden case. A bank that checks Initiation fields but not Risk would pass all of them. They also only say 'rejected with an error' rather than 400 Bad Request."
+        },
+        {
+          "golden": "GS-040",
+          "requirement_id": "REQ-012",
+          "verdict": "not_covered",
+          "matched_ids": [],
+          "reason": "The golden case is a boundary test: an x-idempotency-key of exactly 40 characters (the maximum length) should be accepted with 201 Created. The generated REQ-012 cases cover duplicate submissions only. None of them tests the length limit of the idempotency key header, so none would catch a defect at that boundary."
+        },
+        {
+          "golden": "GS-041",
+          "requirement_id": "REQ-012",
+          "verdict": "not_covered",
+          "matched_ids": [],
+          "reason": "The golden case checks the length limit on the x-idempotency-key header: a 41-character key must be rejected with 400 and no payment created. The generated REQ-012 cases are about what happens when the same payment is submitted twice. None of them checks how long the idempotency key can be. The other length checks (REQ-003) cover body fields in the consent request, not this header. No generated case would catch a defect where a key that is too long is accepted."
+        },
+        {
+          "golden": "GS-042",
+          "requirement_id": "REQ-017",
+          "verdict": "not_covered",
+          "matched_ids": [],
+          "reason": "No generated case retrieves the consent after a payment is created to check that its status has changed to Consumed. The consent retrieval cases (REQ-001#2, REQ-004#x) only compare initiation details. The duplicate-payment cases (REQ-012) check payment counts, not the consent's status."
+        },
+        {
+          "golden": "GS-043",
+          "requirement_id": "REQ-003",
+          "verdict": "not_covered",
+          "matched_ids": [],
+          "reason": "No generated case tests EndToEndIdentification, and none checks that a value of exactly the maximum length (35 characters) is accepted. REQ-003#1 only checks valid InstructionIdentification and Reference values, not a length boundary. REQ-003#2 and REQ-003#3 check that values over the limit are rejected, for other fields. None of them would catch a defect where a 35-character EndToEndIdentification is wrongly rejected."
+        },
+        {
+          "golden": "GS-044",
+          "requirement_id": "REQ-003",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-003#2",
+            "REQ-003#3"
+          ],
+          "reason": "REQ-003#2 and #3 check max-length validation on similar fields, but on InstructionIdentification and Reference, not on EndToEndIdentification. Neither tests the exact boundary of one character over the limit (36 characters). Neither expects a 400 response with an error that names the field. A missing length check on EndToEndIdentification would not be caught."
+        },
+        {
+          "golden": "GS-045",
+          "requirement_id": "REQ-003",
+          "verdict": "not_covered",
+          "matched_ids": [],
+          "reason": "No generated case tests the Unstructured remittance information field, and none checks acceptance at exactly the maximum length of 140 characters. The REQ-003 cases cover InstructionIdentification and Reference only: one accepts generic valid values and two reject values over the maximum length. None of them would catch a defect where a 140-character unstructured remittance value is wrongly rejected."
+        },
+        {
+          "golden": "GS-046",
+          "requirement_id": "REQ-003",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-003#2",
+            "REQ-003#3"
+          ],
+          "reason": "The generated cases test the same max-length rule, but only for InstructionIdentification and Reference. None of them sends Unstructured remittance information at 141 characters, one over its maximum. A missing or wrong length check on Unstructured remittance information would not be caught. The generated cases also do not ask for a 400 response that names that field."
+        }
+      ]
+    }
+  },
+  {
+    "file": "run_20261202T003450Z.json",
+    "requirements_source": "CURRENT requirements file (no snapshot; may differ from what the model saw)",
+    "basic": {
+      "prompt_version": "v1.4",
+      "model": "claude-sonnet-5-5",
+      "requirements_attempted": 21,
+      "api_errors": 0,
+      "generated_test_cases": 58,
+      "golden_cases_total": 46,
+      "golden_cases_resolved": 45,
+      "golden_cases_unresolved": 1,
+      "requirement_coverage_resolved_pct": 100.0,
+      "requirement_coverage_all_pct": 100.0,
+      "requirements_without_cases": [],
+      "synthetic_probes_detected": "3/3",
+      "synthetic_probes_flagged": "3/3",
+      "cases_discarded_by_guard": 0,
+      "seen_requirements_flagged_ambiguous_pct": 5.9,
+      "flagged_for_review_pct": 23.8,
+      "cases_with_assumptions_pct": 27.6,
+      "cases_with_invented_http_codes": 0,
+      "invented_http_code_detail": [],
+      "near_duplicate_cases": 3,
+      "near_duplicate_rate_pct": 5.2,
+      "near_duplicate_detail": [
+        {
+          "id": "REQ-008#3",
+          "similar_to": "REQ-008#2",
+          "title": "Payment with a modified Risk section is rejected"
+        },
+        {
+          "id": "REQ-011#4",
+          "similar_to": "REQ-011#3",
+          "title": "Funds confirmation with a client-credentials token is rejected"
+        },
+        {
+          "id": "REQ-013#2",
+          "similar_to": "REQ-013#1",
+          "title": "Request with invalid access token is rejected with 401"
+        }
+      ],
+      "max_cases_for_one_requirement": 4,
+      "input_tokens": 80245,
+      "output_tokens": 20602,
+      "total_latency_seconds": 153.1,
+      "avg_latency_seconds": 7.3,
+      "output_tokens_per_test_case": 355.2
+    },
+    "judge": {
+      "judge_model": "claude-opus-5-5",
+      "golden_cases_judged": 45,
+      "golden_covered_pct": 44.4,
+      "golden_covered_or_partial_pct": 95.6,
+      "golden_not_covered": [
+        "GS-022",
+        "GS-036"
+      ],
+      "generated_cases_judged": 58,
+      "unsupported_detail_rate_pct": 3.4,
+      "unsupported_cases": [
+        {
+          "case_id": "REQ-010#2",
+          "label": "contradicts",
+          "reason": "It requires a forward-only sequence ending in an Accepted status, but REQ-010 says a failed check at any stage makes the payment Rejected."
+        },
+        {
+          "case_id": "REQ-010#4",
+          "label": "invents_specifics",
+          "reason": "REQ-010 never defines terminal statuses or says a final status must stay the same, so the test invents that rule."
+        }
+      ],
+      "judge_errors": [],
+      "verdicts": [
+        {
+          "golden": "GS-001",
+          "requirement_id": "REQ-001",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-001#1",
+            "REQ-017#1"
+          ],
+          "reason": "REQ-001#1 sends a valid create-consent request and expects a new consent to come back with a ConsentId and the initial status AwaitingAuthorisation. That matches the golden case's setup and main expected outcome. One gap: it does not name HTTP 201 Created and only says the request is accepted. The golden case gives 201 in parentheses, and the main point is checking the created resource, its ConsentId and its status. REQ-017#1 backs up the AwaitingAuthorisation check."
+        },
+        {
+          "golden": "GS-002",
+          "requirement_id": "REQ-007",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-007#2",
+            "REQ-005#2"
+          ],
+          "reason": "REQ-007#2 submits a payment against a consent that is still AwaitingAuthorisation, meaning the PSU has not authorised it. It expects the request to be rejected and no payment to be created, which is the same intent as the golden case. REQ-005#2 tests the same scenario."
+        },
+        {
+          "golden": "GS-003",
+          "requirement_id": "REQ-009",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-009#2",
+            "REQ-009#1"
+          ],
+          "reason": "REQ-009#2 retrieves a submitted payment again later and expects its latest execution status, not an older one. That is the same intent as the golden case. REQ-009#1 also gets an existing payment and checks that it returns the current execution status."
+        },
+        {
+          "golden": "GS-004",
+          "requirement_id": "REQ-002",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-002#2"
+          ],
+          "reason": "The golden case sends a GET for the consent and checks that the returned initiation describes a single GBP domestic payment whose amount, currency, creditor account and debtor account match what was submitted. REQ-002#2 retrieves the consent and checks for one payment with the same debtor account, creditor and GBP amount as submitted, so it would catch the same defect. REQ-001#2 also supports this, but it only checks that the initiation is \"the same\" without naming any fields."
+        },
+        {
+          "golden": "GS-005",
+          "requirement_id": "REQ-007",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-007#1"
+          ],
+          "reason": "REQ-007#1 creates a payment from an Authorised consent and expects a payment resource with a payment ID and a payment status. This matches the golden case's setup and expected result: a DomesticPaymentId and an initial status."
+        },
+        {
+          "golden": "GS-006",
+          "requirement_id": "REQ-016",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-016#4",
+            "REQ-016#2",
+            "REQ-014#1"
+          ],
+          "reason": "None of the generated cases leaves out the whole InstructedAmount object. REQ-016#4 is the closest. It removes only Currency inside the instructed amount, and it expects a 400 error that mentions the missing Currency. It does not require the UK.OBIE.Field.Missing code or a Path pointing to the instructed amount. REQ-016#2 and REQ-014#1 do check for Field.Missing and a Path, but the missing field they test is InstructionIdentification, not the amount. So the area is covered, but the key condition (amount omitted, with a Path to it) is not."
+        },
+        {
+          "golden": "GS-007",
+          "requirement_id": "REQ-004",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-004#1"
+          ],
+          "reason": "REQ-004#1 fetches an existing consent by its ConsentId. It expects the response to contain the consent with that ConsentId and its current status. This matches the golden case's setup and expected result."
+        },
+        {
+          "golden": "GS-008",
+          "requirement_id": "REQ-004",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-004#3",
+            "REQ-014#3"
+          ],
+          "reason": "REQ-004#3 sends the same GET request for a ConsentId that does not exist. It expects the same result: 400 Bad Request (not 404), and no consent data returned. REQ-014#3 also checks that an unknown ID gets 400 rather than 404. Neither case says outright that no consent is created or changed. That is a minor gap and doesn't change the verdict."
+        },
+        {
+          "golden": "GS-009",
+          "requirement_id": "REQ-016",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-016#3",
+            "REQ-016#2",
+            "REQ-014#1"
+          ],
+          "reason": "No generated case leaves out the whole CreditorAccount object. REQ-016#3 leaves out only the Name field inside the creditor account, a different nested field. It does not ask for the UK.OBIE.Field.Missing code with a Path that points to the creditor account. REQ-016#2 and REQ-014#1 do check Field.Missing with a Path, but for InstructionIdentification, not for the creditor account. They test the same area, missing mandatory fields, but not this exact condition."
+        },
+        {
+          "golden": "GS-010",
+          "requirement_id": "REQ-011",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-013#1",
+            "REQ-011#2"
+          ],
+          "reason": "REQ-013#1 checks that a request with no access token gets 401, but it is a retrieval request (\"consent data is not returned\"). It does not test POST /domestic-payment-consents or check that no consent is created. REQ-011#2 tests consent creation without a client certificate, not without an access token. The key conditions (create endpoint and no consent created) are missing."
+        },
+        {
+          "golden": "GS-011",
+          "requirement_id": "REQ-011",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-013#3"
+          ],
+          "reason": "REQ-013#3 uses an expired token and expects 401 Unauthorized with no error body, which matches the golden case's rejection. However, it appears to cover consent retrieval rather than POST /domestic-payment-consents. It also never checks that no consent resource is created. The other 401 cases (REQ-013#1 and REQ-013#2) test a missing or invalid token, not an expired one."
+        },
+        {
+          "golden": "GS-012",
+          "requirement_id": "REQ-011",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-013#4"
+          ],
+          "reason": "REQ-013#4 checks that a token with the wrong scope gets 403 Forbidden, which is the same security check. But its expected result (\"consent data is not returned\") points to a consent retrieval request. It does not cover POST /domestic-payment-consents, and it does not check that no consent is created. A missing scope check on consent creation could therefore go undetected."
+        },
+        {
+          "golden": "GS-013",
+          "requirement_id": "REQ-015",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-015#2"
+          ],
+          "reason": "REQ-015#2 sends a consent request whose instructed amount is in a currency other than GBP. It expects the request to be rejected with an error and no consent to be created, which matches the golden case's intent and outcome. It says \"error response\" rather than \"client error\", but that is close enough to count."
+        },
+        {
+          "golden": "GS-014",
+          "requirement_id": "REQ-005",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-017#2",
+            "REQ-004#2"
+          ],
+          "reason": "REQ-017#2 checks that the consent status becomes Authorised after the PSU authorises it. REQ-004#2 checks the same thing through GET retrieval: the status shows AwaitingAuthorisation first and Authorised after authorisation. Together they match the golden case's setup, steps and expected result."
+        },
+        {
+          "golden": "GS-015",
+          "requirement_id": "REQ-005",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-007#3"
+          ],
+          "reason": "REQ-007#3 has the same setup: the consent is in Rejected status and a payment is submitted against it. It also expects the same outcome: the request is rejected and no payment is created. It doesn't say the error must be a client (4xx) error, but it would still catch the same defect."
+        },
+        {
+          "golden": "GS-016",
+          "requirement_id": "REQ-009",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-014#3",
+            "REQ-004#3"
+          ],
+          "reason": "REQ-014#3 checks that an unknown resource ID returns 400 rather than 404, but it never says which resource or endpoint it uses. REQ-004#3 checks the same 400-not-404 rule, but only for a consent lookup by ConsentId. Neither case clearly tests GET /domestic-payments/{DomesticPaymentId} with a payment ID that does not exist."
+        },
+        {
+          "golden": "GS-017",
+          "requirement_id": "REQ-007",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-007#2",
+            "REQ-014#3",
+            "REQ-004#3"
+          ],
+          "reason": "No generated case sends POST /domestic-payments with a ConsentId that does not exist. REQ-007#2, #3 and #4 do reject payment submission, but against consents that exist and have the wrong status. REQ-004#3 and REQ-014#3 test unknown IDs, but on consent retrieval or a generic resource, not on payment creation. Together they touch the same area but miss the key condition: a payment request whose consent does not exist."
+        },
+        {
+          "golden": "GS-018",
+          "requirement_id": "REQ-003",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-003#1"
+          ],
+          "reason": "REQ-003#1 sends the identifier fields at exactly 35 characters and expects the consent to be created. Read alongside REQ-003#2, those identifier fields include InstructionIdentification. If the bank wrongly rejected a 35-character InstructionIdentification, this test would fail, so it catches the same defect as the golden case. The setup and expected outcome are comparable. It also checks other fields at the same time, but that doesn't stop it catching the defect."
+        },
+        {
+          "golden": "GS-019",
+          "requirement_id": "REQ-003",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-003#2"
+          ],
+          "reason": "REQ-003#2 has the same setup: InstructionIdentification at 36 characters, one over the 35-character limit. Its expected result only says the request is rejected and no consent is created. It does not require a 400 Bad Request, and it does not require the error to name InstructionIdentification. A rejection with the wrong status code, or with a generic error, would still pass it, so it is less specific than the golden case."
+        },
+        {
+          "golden": "GS-020",
+          "requirement_id": "REQ-003",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-003#1"
+          ],
+          "reason": "REQ-003#1 is a boundary test that sends the identifier fields at exactly 35 characters and expects the consent to be created. Reference has the same 35-character limit (REQ-003#3 tests it at 36 characters), so it is very likely one of the fields set to 35 here. If the bank wrongly rejected a 35-character Reference, this test would fail. The setup and expected result match the golden case. One caveat: the title says \"Identifier fields\" and does not name Reference, so it doesn't explicitly confirm Reference is included. It also tests several fields in one request rather than Reference on its own."
+        },
+        {
+          "golden": "GS-021",
+          "requirement_id": "REQ-003",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-003#3"
+          ],
+          "reason": "REQ-003#3 sends a 36-character Reference and expects the request to be rejected with no consent created. That would catch the main defect of accepting an over-length Reference. It is still less specific than the golden case: it does not require a 400 Bad Request or an error that identifies the Reference field. It also mixes the Reference check with EndToEndIdentification."
+        },
+        {
+          "golden": "GS-022",
+          "requirement_id": "REQ-003",
+          "verdict": "not_covered",
+          "matched_ids": [],
+          "reason": "None of the generated cases tests an amount with more decimal places than the schema allows. The REQ-003 boundary cases only check the length limits of identifier and remittance fields. The REQ-015 and REQ-016#4 cases check the currency, not the amount's precision."
+        },
+        {
+          "golden": "GS-024",
+          "requirement_id": "REQ-006",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-006#1"
+          ],
+          "reason": "REQ-006#1 calls funds confirmation on an Authorised consent, but it never sets up sufficient funds and accepts either true or false for FundsAvailable. So it would not catch a bank that wrongly returns false when the funds are there. The golden case requires sufficient funds and expects true."
+        },
+        {
+          "golden": "GS-025",
+          "requirement_id": "REQ-006",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-006#1"
+          ],
+          "reason": "REQ-006#1 calls funds confirmation on an Authorised consent, but it never sets up a debtor account with too little money, and it accepts FundsAvailable as either true or false. So it would not catch a bank that wrongly returns true when funds are insufficient. The other REQ-006 cases test invalid consent status or token type, not the insufficient-funds result."
+        },
+        {
+          "golden": "GS-026",
+          "requirement_id": "REQ-006",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-006#3"
+          ],
+          "reason": "REQ-006#3 sends a funds confirmation request for a consent in Rejected status, which is the golden case's setup. It also covers Consumed. It expects the same result: 400 Bad Request with UK.OBIE.Resource.InvalidConsentStatus."
+        },
+        {
+          "golden": "GS-027",
+          "requirement_id": "REQ-008",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-008#2"
+          ],
+          "reason": "REQ-008#2 sends a payment whose Initiation section differs from the authorised consent. The amount is part of Initiation, so this tests the same mismatch. It also expects the same outcome as the golden case: 400 Bad Request, the request is not processed, and no payment is created. It does not name the amount field specifically, but the setup and expected outcome are close enough to catch the same defect."
+        },
+        {
+          "golden": "GS-028",
+          "requirement_id": "REQ-008",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-008#2"
+          ],
+          "reason": "REQ-008#2 tests a payment whose Initiation section differs from the consent and expects the same result as the golden case: 400, no processing and no payment created. But it does not say which Initiation field is changed. The golden case is specifically about the creditor account. A test that changes a different field, such as the amount, would not catch a bank that fails to check the creditor account. So the match is partial."
+        },
+        {
+          "golden": "GS-029",
+          "requirement_id": "REQ-010",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-010#1"
+          ],
+          "reason": "REQ-010#1 has the same setup as the golden case: a payment is created from an authorised consent. It also checks the same outcome: the payment's status must be one of Pending, Rejected, AcceptedSettlementInProcess, AcceptedSettlementCompleted, AcceptedWithoutPosting or AcceptedCreditSettlementCompleted. It doesn't name HTTP 201 explicitly, but \"the payment is created\" is close enough. This is still a match because the golden case is mainly about the initial status."
+        },
+        {
+          "golden": "GS-030",
+          "requirement_id": "REQ-010",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-010#2",
+            "REQ-010#4"
+          ],
+          "reason": "REQ-010#2 matches the forward-only progression check, including allowing skipped intermediate statuses and never going backwards. But neither it nor REQ-010#4 (terminal status stays stable) requires the payment to actually end in AcceptedWithoutPosting or AcceptedCreditSettlementCompleted within the polling window. That final-status check is a key part of the golden test, so a payment stuck at Pending or at an intermediate status would not be caught."
+        },
+        {
+          "golden": "GS-031",
+          "requirement_id": "REQ-010",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-010#4"
+          ],
+          "reason": "REQ-010#4 checks that a terminal status stays stable across retrievals, which is the same intent. It is less specific than the golden case in two ways. First, it does not require the payment to have reached AcceptedCreditSettlementCompleted, so it could pass using a different end status such as Rejected or AcceptedWithoutPosting. Second, it uses only two retrievals instead of polling repeatedly for 60 seconds."
+        },
+        {
+          "golden": "GS-032",
+          "requirement_id": "REQ-012",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-012#3"
+          ],
+          "reason": "REQ-012#3 tests the same idempotency behaviour: a replay with the same key and body within 24 hours returns 201 with the existing resource, the same ID and its current status. However, it tests consent creation, not POST /domestic-payments. The golden case targets duplicate payment submission after an authorised consent, where the risk is a second payment being created. That needs a matching DomesticPaymentId. REQ-007#4 covers a second payment from a Consumed consent, but it expects a rejection rather than the existing payment returned with 201. So no generated case fully covers payment-level idempotency."
+        },
+        {
+          "golden": "GS-033",
+          "requirement_id": "REQ-012",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-012#4"
+          ],
+          "reason": "REQ-012#4 tests the same idea: reusing an idempotency key with a changed body creates nothing new and leaves the original resource unchanged. But it runs against consent creation, not POST /domestic-payments. The golden case checks that no extra payment is created and the existing payment is not modified. A defect that affects only the payment endpoint would not be caught, so this is only partial coverage."
+        },
+        {
+          "golden": "GS-034",
+          "requirement_id": "REQ-012",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-014#4"
+          ],
+          "reason": "REQ-014#4 checks that a request missing a required header gets 400 Bad Request. However, it targets consent creation, not POST /domestic-payments. It also doesn't name the missing header as x-idempotency-key, and it doesn't check that no payment is created. None of the REQ-012 cases test an omitted idempotency key. They only cover key length, replay with the same key, and reuse of a key with a changed body."
+        },
+        {
+          "golden": "GS-035",
+          "requirement_id": "REQ-013",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-013#1"
+          ],
+          "reason": "REQ-013#1 checks that a request with no access token gets 401, but it appears to target the consent endpoint, since its expected result is that the consent data is not returned. The golden case sends POST /domestic-payments for a consent the PSU has authorised and requires that no payment resource is created. No generated case covers payment submission without a token."
+        },
+        {
+          "golden": "GS-036",
+          "requirement_id": "REQ-013",
+          "verdict": "not_covered",
+          "matched_ids": [],
+          "reason": "The golden case checks access across PISPs: PISP B has a valid token with payments scope and tries to read a consent that PISP A created. It expects 403 and no consent data. None of the generated cases tests this ownership check. REQ-013#1\u2013#3 cover missing, invalid and expired tokens, which should return 401. REQ-013#4 covers a token with the wrong scope, which should return 403. Both are different defects. A bank that lets any validly scoped PISP read another PISP's consent would pass all of them."
+        },
+        {
+          "golden": "GS-037",
+          "requirement_id": "REQ-014",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-014#2",
+            "REQ-014#4",
+            "REQ-014#1"
+          ],
+          "reason": "REQ-014#2 and #4 each trigger a client error and check that the body has Code, Message and Errors, and that every Errors entry has ErrorCode and Message. That is the core of the golden case. Neither one requires Id, Path or Url, so both are consistent with those fields being optional. REQ-014#1 also checks the structure for a missing mandatory field."
+        },
+        {
+          "golden": "GS-038",
+          "requirement_id": "REQ-014",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-014#2",
+            "REQ-014#1"
+          ],
+          "reason": "REQ-014#2 sends a malformed body to create a consent and expects exactly 400 Bad Request. Requiring an exact 400 already rules out a 5xx server error, so it would catch the same defect. REQ-014#1, where a missing Initiation field returns 400, backs this up."
+        },
+        {
+          "golden": "GS-039",
+          "requirement_id": "REQ-008",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-008#3"
+          ],
+          "reason": "The golden case sends a payment whose Risk section differs from the one in the authorised consent. It expects a 400 response, no processing by the bank and no payment created. REQ-008#3 tests the same thing: a payment with a modified Risk section, rejected with 400 Bad Request, not processed by the bank and no payment created."
+        },
+        {
+          "golden": "GS-040",
+          "requirement_id": "REQ-012",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-012#2"
+          ],
+          "reason": "REQ-012#2 checks the same 40-character idempotency key boundary, but it does so on consent creation, not on POST /domestic-payments with an authorised consent. It also does not assert HTTP 201 Created. A length-validation defect that only affects the payment endpoint would not be caught."
+        },
+        {
+          "golden": "GS-041",
+          "requirement_id": "REQ-012",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-012#1"
+          ],
+          "reason": "REQ-012#1 checks that an idempotency key longer than 40 characters is rejected with 400. However, it targets consent creation, not POST /domestic-payments, and it does not require exactly 41 characters (one over the limit). It would not catch a missing length check on the payment endpoint, and it does not check that no payment is created."
+        },
+        {
+          "golden": "GS-042",
+          "requirement_id": "REQ-017",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-007#4"
+          ],
+          "reason": "None of the generated cases retrieves the consent after a payment and checks that its status is Consumed. The REQ-017 cases only cover the AwaitingAuthorisation, Authorised and Rejected statuses. REQ-007#4 starts from a Consumed consent and checks that a second payment is refused. It is in the same area but never checks the status itself, so a bug where the status is never set to Consumed could still pass it."
+        },
+        {
+          "golden": "GS-043",
+          "requirement_id": "REQ-003",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-003#1"
+          ],
+          "reason": "REQ-003#1 sends a consent request where the identifier fields are exactly 35 characters long and expects the consent to be created. Those fields include EndToEndIdentification. The same request also sets the remittance information to its 140-character maximum. Even so, if the bank wrongly rejected a 35-character EndToEndIdentification, this test would fail. It uses the same POST setup and expects the same successful creation."
+        },
+        {
+          "golden": "GS-044",
+          "requirement_id": "REQ-003",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-003#3"
+          ],
+          "reason": "REQ-003#3 does send an EndToEndIdentification of 36 characters and checks that the request is rejected and no consent is created. It is only partial because it puts EndToEndIdentification and Reference in one case. It also doesn't require a 400 Bad Request or an error that names EndToEndIdentification, so a rejection for some other reason would still pass."
+        },
+        {
+          "golden": "GS-045",
+          "requirement_id": "REQ-003",
+          "verdict": "covered",
+          "matched_ids": [
+            "REQ-003#1"
+          ],
+          "reason": "REQ-003#1 sends a consent request with unstructured remittance information of exactly 140 characters and expects the consent to be created. It also puts the identifier fields at 35 characters in the same request, but a wrong rejection at the 140-character limit would still make this test fail. So it would catch the same defect as the golden case."
+        },
+        {
+          "golden": "GS-046",
+          "requirement_id": "REQ-003",
+          "verdict": "partial",
+          "matched_ids": [
+            "REQ-003#4"
+          ],
+          "reason": "REQ-003#4 uses the same 141-character boundary and expects the request to be rejected with no consent created. It does not require a 400 Bad Request status, and it does not require the error to identify the Unstructured remittance information field."
+        }
+      ]
+    }
+  }
+]
